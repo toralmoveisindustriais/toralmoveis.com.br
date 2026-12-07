@@ -208,7 +208,7 @@ h1, h2, h3, .display {
 .hero h1 .w:nth-child(4) { animation-delay: .38s; }
 .hero h1 .w:nth-child(5) { animation-delay: .50s; }
 @keyframes word-in { to { opacity: 1; transform: none; } }
-.hero h1 .accent { text-shadow: 0 0 34px rgba(160, 58, 36, .55); animation: accent-pulse 3.2s ease-in-out 1.4s infinite; }
+.hero h1 .accent { text-shadow: 0 0 34px rgba(160, 58, 36, .55); animation: word-in .85s cubic-bezier(.2,.7,.2,1) .5s forwards, accent-pulse 3.2s ease-in-out 1.4s infinite; }
 @keyframes accent-pulse { 0%, 100% { text-shadow: 0 0 34px rgba(160, 58, 36, .55); } 50% { text-shadow: 0 0 54px rgba(255, 122, 60, .75); } }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 44px; }
 .hero-actions .btn { animation: word-in .85s cubic-bezier(.2,.7,.2,1) .65s both; }
@@ -237,12 +237,11 @@ h1, h2, h3, .display {
 .life-label strong { font-family: "Oswald", sans-serif; font-size: 1.25rem; letter-spacing: .04em; color: var(--accent-bright); }
 .life-row:first-child .life-label strong { color: var(--muted); }
 .life-track { height: 16px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-.life-fill { height: 100%; width: 0; border-radius: 999px; transition: width 1.6s cubic-bezier(.2,.7,.2,1); }
+.life-fill { height: 100%; width: 0; border-radius: 999px; transition: width 3.2s cubic-bezier(.2,.7,.2,1); }
 .life-fill-mdf { background: #55524d; }
 .life-fill-toral { background: linear-gradient(90deg, var(--accent), var(--accent-bright), #ff7a3c); box-shadow: 0 0 24px rgba(255, 122, 60, .45); }
 .life-bars.animate .life-fill-mdf { width: 10%; }
-.life-bars.animate .life-fill-toral { width: 100%; transition-delay: .25s; }
-.life-note { color: var(--muted); font-size: .95rem; margin-top: 8px; }
+.life-bars.animate .life-fill-toral { width: 100%; transition-delay: .5s; }
 
 /* ---------- Manifesto ---------- */
 .manifesto { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; }
@@ -426,6 +425,7 @@ h1, h2, h3, .display {
   .site-header.nav-open .main-nav { opacity: 1; visibility: visible; transform: none; }
   .main-nav ul { flex-direction: column; gap: 4px; }
   .main-nav a { display: block; padding: 12px 4px; font-size: 1rem; }
+  .header-actions { margin-left: auto; }
   .nav-toggle { display: block; margin-left: auto; }
   .site-header.nav-open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .site-header.nav-open .nav-toggle span:nth-child(2) { opacity: 0; }
