@@ -149,14 +149,16 @@ h1, h2, h3, .display {
 .nav-toggle span { display: block; width: 24px; height: 2px; background: var(--text); margin: 5px 0; transition: transform .25s ease, opacity .25s ease; }
 
 /* Redes popover (desktop) / bottom-sheet (mobile)
-   Fechado = visibility:hidden + opacity 0 + sem clique. É o mecanismo
-   simples e determinístico: nada de clip-path nem de empurrar o painel
-   para fora da tela com transform, que foi o que quebrou no celular. */
+   O painel vive FORA do header, como filho direto do body, junto com o
+   backdrop. Dentro do header ele ficava preso no contexto de empilhamento
+   criado pelo backdrop-filter do header rolado, e o backdrop (z 110)
+   cobria o painel: tela escura, links sem clique, qualquer toque fechava.
+   Fechado = visibility:hidden + opacity 0 + sem clique. */
 .social-panel {
-  position: absolute; top: calc(100% + 12px); right: 0; width: 320px;
+  position: fixed; top: calc(var(--header-h) + 12px); right: max(4vw, calc((100vw - 1120px) / 2)); width: 320px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
-  padding: 10px; z-index: 120;
+  padding: 10px; z-index: 130;
   opacity: 0; visibility: hidden; transform: translateY(-8px);
   pointer-events: none;
   transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
