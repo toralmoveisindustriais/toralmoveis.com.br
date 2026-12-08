@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toralmoveis.com.br/sitemap.xml

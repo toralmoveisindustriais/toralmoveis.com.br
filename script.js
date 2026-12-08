@@ -242,4 +242,115 @@
   });
   if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
   if (lightbox) lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
+
+  /* ===== Adições 2026-12-08 ===== */
+
+  /* Busca no blog (só existe no índice do blog) */
+  var searchInput = document.getElementById("blog-search-input");
+  if (searchInput) {
+    var searchItems = document.querySelectorAll("[data-searchable]");
+    var featuredSection = document.getElementById("featured-section");
+    var noResults = document.getElementById("blog-no-results");
+    searchInput.addEventListener("input", function () {
+      var q = searchInput.value.trim().toLowerCase();
+      var visible = 0;
+      searchItems.forEach(function (item) {
+        var hit = !q || item.textContent.toLowerCase().indexOf(q) !== -1;
+        item.hidden = !hit;
+        if (hit) visible++;
+      });
+      if (featuredSection) {
+        var featured = featuredSection.querySelector("[data-searchable]");
+        featuredSection.hidden = !!featured && featured.hidden;
+      }
+      if (noResults) noResults.hidden = visible !== 0;
+    });
+  }
+
+  /* Voltar ao topo (a barra de progresso de leitura já existe: #scroll-progress) */
+  var toTop = document.getElementById("to-top");
+  if (toTop) {
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var toggleTop = function () {
+      toTop.classList.toggle("visible", window.scrollY > 600);
+    };
+    window.addEventListener("scroll", toggleTop, { passive: true });
+    toggleTop();
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+  }
+
+  /* Copiar link do post */
+  document.querySelectorAll(".share-copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var url = btn.getAttribute("data-url");
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = "Link copiado!";
+        setTimeout(function () { btn.textContent = old; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url); done(); });
+      } else {
+        fallbackCopy(url);
+        done();
+      }
+    });
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  /* Consentimento GTM: aplica a escolha guardada (negado por padrão no head) */
+  function pushConsent(state) {
+    try {
+      if (typeof gtag === "function") {
+        gtag("consent", "update", {
+          "analytics_storage": state,
+          "ad_storage": state,
+          "ad_user_data": state,
+          "ad_personalization": state
+        });
+      }
+    } catch (e) {}
+  }
+  /* Banner de cookies (LGPD) — guarda toral-consent como granted/denied */
+  var banner = document.getElementById("cookie-banner");
+  var acceptBtn = document.getElementById("cookie-accept");
+  var declineBtn = document.getElementById("cookie-decline");
+  var revokeBtn = document.getElementById("revoke-consent");
+  function showBanner() {
+    if (banner) banner.hidden = false;
+  }
+  function hideBanner() {
+    if (banner) banner.hidden = true;
+  }
+  try {
+    if (banner && !localStorage.getItem("toral-consent")) showBanner();
+    if (localStorage.getItem("toral-consent") === "granted") pushConsent("granted");
+  } catch (e) { /* localStorage indisponível: mostra o aviso sem guardar */ if (banner) showBanner(); }
+  if (acceptBtn) acceptBtn.addEventListener("click", function () {
+    try { localStorage.setItem("toral-consent", "granted"); } catch (e) {}
+    pushConsent("granted");
+    hideBanner();
+  });
+  if (declineBtn) declineBtn.addEventListener("click", function () {
+    try { localStorage.setItem("toral-consent", "denied"); } catch (e) {}
+    pushConsent("denied");
+    hideBanner();
+  });
+  if (revokeBtn) revokeBtn.addEventListener("click", function () {
+    try { localStorage.removeItem("toral-consent"); } catch (e) {}
+    pushConsent("denied");
+    showBanner();
+    revokeBtn.textContent = "Consentimento revogado — o aviso apareceu de novo no rodapé.";
+  });
 })();
