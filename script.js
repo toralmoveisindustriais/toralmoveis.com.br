@@ -7,16 +7,24 @@
   var progress = document.getElementById("scroll-progress");
   var heroContent = document.getElementById("hero-content");
   var heroSection = document.querySelector(".hero");
+  var scrollQueued = false;
   function onScroll() {
-    if (header) header.classList.toggle("scrolled", window.scrollY > 24);
-    if (progress) {
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
-    }
-    if (heroContent && heroSection && window.scrollY < window.innerHeight) {
-      heroContent.style.transform = "translateY(" + (window.scrollY * 0.28) + "px)";
-      heroContent.style.opacity = Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.75));
-    }
+    if (scrollQueued) return;
+    scrollQueued = true;
+    requestAnimationFrame(function () {
+      scrollQueued = false;
+      var y = window.scrollY;
+      if (header) header.classList.toggle("scrolled", y > 24);
+      if (progress) {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+      }
+      if (heroContent && heroSection && y < window.innerHeight) {
+        heroContent.style.transform = "translateY(" + (y * 0.28) + "px)";
+        heroContent.style.opacity = Math.max(0, 1 - y / (window.innerHeight * 0.75));
+      }
+      if (typeof toTop !== "undefined" && toTop) toTop.classList.toggle("visible", y > 600);
+    });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -30,7 +38,7 @@
     var emberVisible = true;
     var COLORS = ["255,122,60", "255,179,122", "160,58,36", "255,200,120"];
     function sizeCanvas() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
       canvas.width = canvas.offsetWidth * dpr;
       canvas.height = canvas.offsetHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -49,7 +57,7 @@
       };
     }
     function seedEmbers() {
-      var count = Math.min(70, Math.floor(canvas.offsetWidth / 14));
+      var count = Math.min(44, Math.floor(canvas.offsetWidth / 22));
       embers = [];
       for (var i = 0; i < count; i++) embers.push(newEmber(true));
     }
@@ -66,12 +74,13 @@
         var fade = Math.sin((e.life / e.maxLife) * Math.PI);
         var alpha = Math.max(0, fade) * (0.35 + Math.random() * 0.45);
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(" + e.color + "," + alpha.toFixed(3) + ")";
-        ctx.shadowColor = "rgba(255,122,60,.8)";
-        ctx.shadowBlur = 8;
+        ctx.arc(e.x, e.y, e.r * 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + e.color + "," + (alpha * 0.25) + ")";
         ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(" + e.color + "," + alpha + ")";
+        ctx.fill();
         if (e.y < -10 || e.life > e.maxLife) embers[i] = newEmber(false);
       }
       requestAnimationFrame(tickEmbers);
@@ -84,6 +93,7 @@
     if ("IntersectionObserver" in window && heroSection) {
       new IntersectionObserver(function (entries) {
         emberVisible = entries[0].isIntersecting;
+        document.documentElement.classList.toggle("hero-hidden", !entries[0].isIntersecting);
       }, { threshold: 0 }).observe(heroSection);
     }
   }
@@ -243,6 +253,29 @@
   if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
   if (lightbox) lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
 
+  /* Instagram embed: carrega o script só quando a seção de vídeos se aproxima
+     (o embed é pesado e fica lá embaixo; até lá o link "Ver o vídeo" já está lá) */
+  var videoEmbed = document.querySelector(".video-embed");
+  if (videoEmbed) {
+    var igLoaded = false;
+    var loadIg = function () {
+      if (igLoaded) return;
+      igLoaded = true;
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "//www.instagram.com/embed.js";
+      document.body.appendChild(s);
+    };
+    if ("IntersectionObserver" in window) {
+      var igObs = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { igObs.disconnect(); loadIg(); }
+      }, { rootMargin: "600px 0px" });
+      igObs.observe(videoEmbed);
+    } else {
+      loadIg();
+    }
+  }
+
   /* ===== Adições 2026-12-08 ===== */
 
   /* Busca no blog (só existe no índice do blog) */
@@ -271,11 +304,6 @@
   var toTop = document.getElementById("to-top");
   if (toTop) {
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var toggleTop = function () {
-      toTop.classList.toggle("visible", window.scrollY > 600);
-    };
-    window.addEventListener("scroll", toggleTop, { passive: true });
-    toggleTop();
     toTop.addEventListener("click", function () {
       window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     });
