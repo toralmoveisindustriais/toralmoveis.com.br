@@ -186,3 +186,87 @@
   .featured-post:hover .featured-media img, .post-card:hover .post-media img { transform: none; }
   .post-card:hover, .post-nav a:hover { transform: none; }
 }
+
+/* ---------- Home do blog: caderno da oficina (2026-12-20) ---------- */
+.blog-home .blog-hero-young {
+  padding: calc(var(--header-h) + 54px) 0 42px;
+  border-bottom: 0;
+}
+.blog-sticker {
+  display: inline-flex; align-items: center; min-height: 36px;
+  padding: 7px 16px; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  font-family: "Oswald", sans-serif; font-size: .82rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  transform: rotate(-1deg);
+}
+.blog-home .blog-hero-young h1 {
+  max-width: 820px; margin: 22px 0 16px;
+  font-size: clamp(2.7rem, 7vw, 4.6rem); line-height: .98;
+  text-transform: none; letter-spacing: -.015em;
+}
+.blog-home .blog-hero-young .lead { max-width: 640px; font-size: 1.12rem; }
+.blog-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.blog-filter {
+  min-height: 44px; padding: 10px 18px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(255,255,255,.025);
+  color: var(--text); font: 600 .95rem "Inter", sans-serif;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.blog-filter:hover { border-color: var(--accent-bright); transform: translateY(-1px); }
+.blog-filter.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.blog-home .blog-latest { padding: 18px 0 0; }
+.blog-home .featured-post-young {
+  margin-top: 0; border-radius: 28px;
+  grid-template-columns: 1.25fr 1fr;
+  box-shadow: 0 24px 60px rgba(0,0,0,.28);
+}
+.blog-home .featured-post-young .featured-media { position: relative; min-height: 380px; }
+.story-badge {
+  position: absolute; top: 20px; left: 20px; z-index: 2;
+  padding: 8px 14px; border-radius: 999px;
+  background: #ffd65c; color: #211806;
+  font: 700 .78rem "Inter", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+.blog-home .featured-post-young .featured-body { padding: 40px; }
+.blog-home .featured-post-young h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.65rem); line-height: 1.04;
+  text-transform: none; letter-spacing: -.01em;
+}
+.blog-home .blog-list-young { padding-top: 72px; }
+.blog-list-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.blog-list-head h2 { margin: 0; text-transform: none; letter-spacing: -.01em; }
+.blog-list-head p { color: var(--muted); max-width: 420px; margin: 0; }
+.blog-home .post-grid { grid-template-columns: repeat(2, 1fr); gap: 22px; }
+.blog-home .post-card { border-radius: 24px; }
+.blog-home .post-card .post-media { aspect-ratio: 16 / 9; }
+.blog-home .post-card .post-body { padding: 22px 24px 26px; }
+.blog-home .post-card h3 { font-size: 1.45rem; text-transform: none; letter-spacing: -.01em; }
+.blog-home .author-card-young { border-radius: 24px; margin-top: 56px; }
+.blog-marquee {
+  overflow: hidden; white-space: nowrap; padding: 15px 0;
+  background: var(--accent); color: #fff;
+  font-family: "Oswald", sans-serif; font-size: 1rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; text-align: center;
+}
+.blog-home .blog-cta-young h2 { text-transform: none; letter-spacing: -.01em; }
+@media (max-width: 960px) {
+  .blog-home .featured-post-young { grid-template-columns: 1fr; }
+  .blog-home .featured-post-young .featured-media { min-height: 0; }
+  .blog-home .featured-post-young .featured-media img { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 640px) {
+  .blog-home .blog-hero-young { padding-top: calc(var(--header-h) + 38px); padding-bottom: 30px; }
+  .blog-home .blog-hero-young h1 { font-size: clamp(2.55rem, 13vw, 3.6rem); }
+  .blog-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .blog-filters::-webkit-scrollbar { display: none; }
+  .blog-filter { flex: 0 0 auto; }
+  .blog-home .featured-post-young { border-radius: 24px; }
+  .blog-home .featured-post-young .featured-body { padding: 26px 22px 30px; }
+  .blog-home .blog-list-young { padding-top: 54px; }
+  .blog-list-head { display: block; }
+  .blog-list-head p { margin-top: 8px; }
+  .blog-home .post-grid { grid-template-columns: 1fr; }
+  .blog-marquee { text-align: left; padding-left: 18px; }
+}
