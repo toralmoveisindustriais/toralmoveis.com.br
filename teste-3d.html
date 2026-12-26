@@ -30,16 +30,18 @@
   <link rel="stylesheet" href="styles.css?v=20261217">
 
 <style>
-.hero3d{position:relative;overflow:hidden;padding:150px 0 72px;min-height:min(94vh,860px);display:flex;align-items:center}
+/* sem véu sobre o canvas: fundo quente da seção atrás, parafuso no meio,
+   letras na frente só com sombra. Empilhamento: fundo < stage z0 < inner z2 */
+.hero3d{position:relative;overflow:hidden;padding:150px 0 72px;min-height:min(94vh,860px);display:flex;align-items:center;background:radial-gradient(ellipse 90% 75% at 50% 44%,#3a2413 0%,#241710 45%,#120d0a 78%,#0d0d0c 100%)}
 .hero3d-stage{position:absolute;inset:0;z-index:0}
 .hero3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.hero3d::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 72% 62% at 50% 46%,rgba(13,13,12,.04) 0%,rgba(13,13,12,.30) 62%,rgba(13,13,12,.72) 100%),linear-gradient(180deg,rgba(13,13,12,.38),rgba(13,13,12,0) 30%,rgba(13,13,12,0) 68%,rgba(13,13,12,.72))}
 .hero3d-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;width:100%}
 .hero3d .hero-content{max-width:920px}
-.hero3d h1{font-size:clamp(2.7rem,8.5vw,5.6rem);font-weight:700;line-height:1.04;margin:0;text-shadow:0 2px 26px rgba(0,0,0,.75),0 1px 4px rgba(0,0,0,.9)}
-.hero3d-tag{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,#a89f96);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.hero3d h1{font-size:clamp(2.7rem,8.5vw,5.6rem);font-weight:700;line-height:1.04;margin:0;text-shadow:0 3px 30px rgba(0,0,0,.95),0 2px 6px rgba(0,0,0,1),0 0 2px rgba(0,0,0,1)}
+.hero3d h1 .accent{color:#ff8a5c}
+.hero3d-tag{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:#d8cfc4;text-shadow:0 2px 10px rgba(0,0,0,1)}
 .hero3d .hero-actions{margin-top:6px;justify-content:center}
-@media(max-width:860px){.hero3d{padding:118px 0 96px;min-height:92vh}.hero3d h1{font-size:clamp(2.55rem,12.5vw,3.6rem)}.hero3d::after{background:radial-gradient(ellipse 95% 70% at 50% 44%,rgba(13,13,12,.08) 0%,rgba(13,13,12,.38) 64%,rgba(13,13,12,.76) 100%),linear-gradient(180deg,rgba(13,13,12,.42),rgba(13,13,12,0) 28%,rgba(13,13,12,0) 66%,rgba(13,13,12,.76))}}
+@media(max-width:860px){.hero3d{padding:118px 0 96px;min-height:92vh;background:radial-gradient(ellipse 120% 70% at 50% 42%,#422a16 0%,#281a10 48%,#140e0a 80%,#0d0d0c 100%)}.hero3d h1{font-size:clamp(2.55rem,12.5vw,3.6rem)}}
 </style>
 </head>
 <body>
@@ -503,29 +505,32 @@ var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.35;
+/* sem tone mapping: o ACES escurecia o metal até sumir no fundo preto */
+renderer.toneMapping=THREE.NoToneMapping;
+renderer.setClearColor(0x000000,0);
 stage.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(36,1,0.1,100);
 camera.position.set(0,0.4,11.5);
-/* metalness alto sem mapa de ambiente deixa o metal preto no Three.js:
-   luz forte de vários lados + metalness moderado + emissive leve */
-scene.add(new THREE.HemisphereLight(0xfff2e0,0x2a2018,1.0));
-scene.add(new THREE.AmbientLight(0xffe8d0,0.35));
-var key=new THREE.DirectionalLight(0xffe3c0,2.3);key.position.set(5,6,7);scene.add(key);
-var front=new THREE.PointLight(0xffd9b0,1.4,40);front.position.set(0,1,9);scene.add(front);
-var rim=new THREE.PointLight(0xff7a3c,2.0,34);rim.position.set(-6,2.5,-2);scene.add(rim);
-var fill=new THREE.PointLight(0xbfd4ff,0.95,34);fill.position.set(-5,-4,6);scene.add(fill);
-var steel=new THREE.MeshStandardMaterial({color:0xd9e0ea,roughness:0.27,metalness:0.55,emissive:0x39404c,emissiveIntensity:0.6});
-var steelDark=new THREE.MeshStandardMaterial({color:0x9aa5b4,roughness:0.36,metalness:0.5,emissive:0x272d36,emissiveIntensity:0.6});
-var copper=new THREE.MeshStandardMaterial({color:0xe09a5f,roughness:0.3,metalness:0.55,emissive:0x4a2410,emissiveIntensity:0.7});
+/* metalness alto sem mapa de ambiente deixa o metal preto no Three.js.
+   Correção decisiva: metalness quase zero (material lê como aço claro
+   iluminado, não como espelho sem ambiente) + emissive forte o bastante
+   pra silhueta existir mesmo se a luz falhar. */
+scene.add(new THREE.HemisphereLight(0xfff2e0,0x3a2a1c,1.5));
+scene.add(new THREE.AmbientLight(0xffe8d0,0.6));
+var key=new THREE.DirectionalLight(0xffe3c0,2.6);key.position.set(5,6,7);scene.add(key);
+var front=new THREE.PointLight(0xffd9b0,1.8,40);front.position.set(0,1,9);scene.add(front);
+var rim=new THREE.PointLight(0xff7a3c,2.2,34);rim.position.set(-6,2.5,-2);scene.add(rim);
+var fill=new THREE.PointLight(0xbfd4ff,1.2,34);fill.position.set(-5,-4,6);scene.add(fill);
+var steel=new THREE.MeshStandardMaterial({color:0xe8eef6,roughness:0.32,metalness:0.12,emissive:0x66788e,emissiveIntensity:1.0});
+var steelDark=new THREE.MeshStandardMaterial({color:0xc3cdd9,roughness:0.38,metalness:0.12,emissive:0x4d5c6e,emissiveIntensity:1.0});
+var copper=new THREE.MeshStandardMaterial({color:0xf0aa6a,roughness:0.34,metalness:0.15,emissive:0x8a4a1c,emissiveIntensity:1.0});
 /* halo quente atrás do parafuso pra recortar a silhueta do fundo escuro */
 var glowCv=document.createElement('canvas');glowCv.width=glowCv.height=256;
 var gtx=glowCv.getContext('2d');
 var grad=gtx.createRadialGradient(128,128,0,128,128,128);
-grad.addColorStop(0,'rgba(255,150,70,0.55)');
-grad.addColorStop(0.45,'rgba(220,110,50,0.28)');
+grad.addColorStop(0,'rgba(255,160,80,0.85)');
+grad.addColorStop(0.45,'rgba(225,115,55,0.45)');
 grad.addColorStop(1,'rgba(220,110,50,0)');
 gtx.fillStyle=grad;gtx.fillRect(0,0,256,256);
 var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCv),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -544,7 +549,7 @@ head.position.y=3.56;spin.add(head);
 var headTop=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.28,0.1,48),steelDark);
 headTop.position.y=3.95;spin.add(headTop);
 /* fenda Phillips na cabeça */
-var slotMat=new THREE.MeshStandardMaterial({color:0x22242a,roughness:0.6,metalness:0.7});
+var slotMat=new THREE.MeshStandardMaterial({color:0x2c2f36,roughness:0.6,metalness:0.2,emissive:0x0c0e12,emissiveIntensity:1.0});
 var slot1=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.12,0.34),slotMat);
 slot1.position.y=4.01;spin.add(slot1);
 var slot2=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.12,1.7),slotMat);
@@ -560,28 +565,35 @@ Helix.prototype.getPoint=function(t){
 };
 var thread=new THREE.Mesh(new THREE.TubeGeometry(new Helix(),360,0.13,10,false),steel);
 spin.add(thread);
-/* pose: close diagonal atrás das letras */
-screw.rotation.z=0.62;screw.rotation.x=0.16;
+/* pose: close diagonal atrás das letras. No retrato a escala antiga
+   (1.18, câmera 10.2) jogava cabeça e ponta pra fora do quadro e só o
+   meio do eixo cruzava a tela; agora o parafuso inteiro cabe na altura
+   da entrada (comprimento ~9.1 x 0.9, diagonal 0.55) com o eixo
+   ocupando ~30% da largura do celular. */
+screw.rotation.z=0.55;screw.rotation.x=0.16;
 var camZ=11.5;
 function layout(){
   var w=stage.clientWidth,h=stage.clientHeight;
   renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
   var narrow=w<700;
-  camZ=narrow?10.2:11.5;
-  screw.position.set(narrow?0.2:1.7,narrow?0.1:0.1,-1.2);
-  var s=narrow?1.18:1.12;screw.scale.set(s,s,s);
-  glow.position.x=narrow?0.2:1.4;
+  camZ=narrow?10.8:11.5;
+  screw.position.set(narrow?0.3:1.7,0.1,narrow?-0.8:-1.2);
+  var s=narrow?0.9:1.12;screw.scale.set(s,s,s);
+  glow.position.x=narrow?0.3:1.4;
 }
 window.addEventListener('resize',layout);layout();
 function pose(time,scrollP){
   spin.rotation.y=time*0.35+scrollP*2.6;
-  screw.rotation.z=0.62+Math.sin(time*0.22)*0.045-scrollP*0.16;
+  screw.rotation.z=0.55+Math.sin(time*0.22)*0.045-scrollP*0.16;
   screw.position.y=0.1+Math.sin(time*0.5)*0.09+scrollP*0.7;
   camera.position.z=camZ-scrollP*1.7;
   camera.position.x=scrollP*0.7;
   camera.lookAt(0.4,0.1,0);
 }
-if(reduced){pose(2.2,0);renderer.render(scene,camera);return;}
+/* frame síncrono já na carga: o parafuso existe na tela mesmo se o
+   primeiro requestAnimationFrame atrasar (aba em segundo plano, captura) */
+pose(2.2,0);renderer.render(scene,camera);
+if(reduced)return;
 /* rolagem gira o parafuso no próprio eixo e aproxima a câmera,
    sem travar a página; sem rolar, gira devagar sozinho */
 var heroSec=stage.closest?stage.closest('.hero3d'):null;
