@@ -33,13 +33,13 @@
 .hero3d{position:relative;overflow:hidden;padding:150px 0 72px;min-height:min(94vh,860px);display:flex;align-items:center}
 .hero3d-stage{position:absolute;inset:0;z-index:0}
 .hero3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.hero3d::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 72% 62% at 50% 46%,rgba(13,13,12,.18) 0%,rgba(13,13,12,.55) 62%,rgba(13,13,12,.88) 100%),linear-gradient(180deg,rgba(13,13,12,.55),rgba(13,13,12,0) 30%,rgba(13,13,12,0) 68%,rgba(13,13,12,.85))}
+.hero3d::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 72% 62% at 50% 46%,rgba(13,13,12,.04) 0%,rgba(13,13,12,.30) 62%,rgba(13,13,12,.72) 100%),linear-gradient(180deg,rgba(13,13,12,.38),rgba(13,13,12,0) 30%,rgba(13,13,12,0) 68%,rgba(13,13,12,.72))}
 .hero3d-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;width:100%}
 .hero3d .hero-content{max-width:920px}
 .hero3d h1{font-size:clamp(2.7rem,8.5vw,5.6rem);font-weight:700;line-height:1.04;margin:0;text-shadow:0 2px 26px rgba(0,0,0,.75),0 1px 4px rgba(0,0,0,.9)}
 .hero3d-tag{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted,#a89f96);text-shadow:0 1px 8px rgba(0,0,0,.9)}
 .hero3d .hero-actions{margin-top:6px;justify-content:center}
-@media(max-width:860px){.hero3d{padding:118px 0 96px;min-height:92vh}.hero3d h1{font-size:clamp(2.55rem,12.5vw,3.6rem)}.hero3d::after{background:radial-gradient(ellipse 95% 70% at 50% 44%,rgba(13,13,12,.30) 0%,rgba(13,13,12,.66) 64%,rgba(13,13,12,.92) 100%),linear-gradient(180deg,rgba(13,13,12,.6),rgba(13,13,12,0) 28%,rgba(13,13,12,0) 66%,rgba(13,13,12,.88))}}
+@media(max-width:860px){.hero3d{padding:118px 0 96px;min-height:92vh}.hero3d h1{font-size:clamp(2.55rem,12.5vw,3.6rem)}.hero3d::after{background:radial-gradient(ellipse 95% 70% at 50% 44%,rgba(13,13,12,.08) 0%,rgba(13,13,12,.38) 64%,rgba(13,13,12,.76) 100%),linear-gradient(180deg,rgba(13,13,12,.42),rgba(13,13,12,0) 28%,rgba(13,13,12,0) 66%,rgba(13,13,12,.76))}}
 </style>
 </head>
 <body>
@@ -502,21 +502,38 @@ if(!stage||typeof THREE==='undefined')return;
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.35;
 stage.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
 var camera=new THREE.PerspectiveCamera(36,1,0.1,100);
 camera.position.set(0,0.4,11.5);
-scene.add(new THREE.HemisphereLight(0xfff2e0,0x14100c,0.5));
-var key=new THREE.DirectionalLight(0xffe3c0,1.5);key.position.set(5,6,7);scene.add(key);
-var rim=new THREE.PointLight(0xff7a3c,1.15,30);rim.position.set(-6,2.5,-2);scene.add(rim);
-var fill=new THREE.PointLight(0xbfd4ff,0.55,30);fill.position.set(-5,-4,6);scene.add(fill);
-var steel=new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:0.3,metalness:0.95});
-var steelDark=new THREE.MeshStandardMaterial({color:0x565b63,roughness:0.42,metalness:0.92});
-var copper=new THREE.MeshStandardMaterial({color:0xb87348,roughness:0.34,metalness:0.9});
+/* metalness alto sem mapa de ambiente deixa o metal preto no Three.js:
+   luz forte de vários lados + metalness moderado + emissive leve */
+scene.add(new THREE.HemisphereLight(0xfff2e0,0x2a2018,1.0));
+scene.add(new THREE.AmbientLight(0xffe8d0,0.35));
+var key=new THREE.DirectionalLight(0xffe3c0,2.3);key.position.set(5,6,7);scene.add(key);
+var front=new THREE.PointLight(0xffd9b0,1.4,40);front.position.set(0,1,9);scene.add(front);
+var rim=new THREE.PointLight(0xff7a3c,2.0,34);rim.position.set(-6,2.5,-2);scene.add(rim);
+var fill=new THREE.PointLight(0xbfd4ff,0.95,34);fill.position.set(-5,-4,6);scene.add(fill);
+var steel=new THREE.MeshStandardMaterial({color:0xd9e0ea,roughness:0.27,metalness:0.55,emissive:0x39404c,emissiveIntensity:0.6});
+var steelDark=new THREE.MeshStandardMaterial({color:0x9aa5b4,roughness:0.36,metalness:0.5,emissive:0x272d36,emissiveIntensity:0.6});
+var copper=new THREE.MeshStandardMaterial({color:0xe09a5f,roughness:0.3,metalness:0.55,emissive:0x4a2410,emissiveIntensity:0.7});
+/* halo quente atrás do parafuso pra recortar a silhueta do fundo escuro */
+var glowCv=document.createElement('canvas');glowCv.width=glowCv.height=256;
+var gtx=glowCv.getContext('2d');
+var grad=gtx.createRadialGradient(128,128,0,128,128,128);
+grad.addColorStop(0,'rgba(255,150,70,0.55)');
+grad.addColorStop(0.45,'rgba(220,110,50,0.28)');
+grad.addColorStop(1,'rgba(220,110,50,0)');
+gtx.fillStyle=grad;gtx.fillRect(0,0,256,256);
+var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCv),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+glow.scale.set(11,11,1);glow.position.set(0.4,0.2,-3.2);scene.add(glow);
 var screw=new THREE.Group();scene.add(screw);
 var spin=new THREE.Group();screw.add(spin);
 /* eixo do parafuso ao longo de Y: ponta embaixo, cabeça em cima */
-var shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.5,6.4,40),steel);
+var shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.5,6.4,40),steelDark);
 shaft.position.y=-0.4;spin.add(shaft);
 var tip=new THREE.Mesh(new THREE.ConeGeometry(0.5,1.5,40),steelDark);
 tip.rotation.x=Math.PI;tip.position.y=-4.35;spin.add(tip);
@@ -541,23 +558,26 @@ Helix.prototype.getPoint=function(t){
   var r=0.66-t*0.1;
   return new THREE.Vector3(Math.cos(ang)*r,y,Math.sin(ang)*r);
 };
-var thread=new THREE.Mesh(new THREE.TubeGeometry(new Helix(),360,0.115,10,false),steelDark);
+var thread=new THREE.Mesh(new THREE.TubeGeometry(new Helix(),360,0.13,10,false),steel);
 spin.add(thread);
 /* pose: close diagonal atrás das letras */
 screw.rotation.z=0.62;screw.rotation.x=0.16;
+var camZ=11.5;
 function layout(){
   var w=stage.clientWidth,h=stage.clientHeight;
   renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
   var narrow=w<700;
-  screw.position.set(narrow?0.4:1.7,narrow?0.2:0.1,-1.2);
-  var s=narrow?0.92:1.12;screw.scale.set(s,s,s);
+  camZ=narrow?10.2:11.5;
+  screw.position.set(narrow?0.2:1.7,narrow?0.1:0.1,-1.2);
+  var s=narrow?1.18:1.12;screw.scale.set(s,s,s);
+  glow.position.x=narrow?0.2:1.4;
 }
 window.addEventListener('resize',layout);layout();
 function pose(time,scrollP){
   spin.rotation.y=time*0.35+scrollP*2.6;
   screw.rotation.z=0.62+Math.sin(time*0.22)*0.045-scrollP*0.16;
-  screw.position.y=(stage.clientWidth<700?0.2:0.1)+Math.sin(time*0.5)*0.09+scrollP*0.7;
-  camera.position.z=11.5-scrollP*1.7;
+  screw.position.y=0.1+Math.sin(time*0.5)*0.09+scrollP*0.7;
+  camera.position.z=camZ-scrollP*1.7;
   camera.position.x=scrollP*0.7;
   camera.lookAt(0.4,0.1,0);
 }
