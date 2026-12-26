@@ -566,13 +566,111 @@ var torch=new THREE.Group();
 var nozzle=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.09,0.5,16),
   new THREE.MeshStandardMaterial({color:0x333338,roughness:0.35,metalness:0.85}));
 nozzle.rotation.z=Math.PI/2.6;torch.add(nozzle);
-var flameMat=new THREE.MeshBasicMaterial({color:0xff8a3c,transparent:true,opacity:0.85});
-var flame=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.25,20),flameMat);
+/* chama com volume: 3 cones aninhados com shader procedural (núcleo claro,
+   bordas translúcidas, tremulação irregular), halo, fagulhas e brasa */
+function softDot(){
+  var c=document.createElement('canvas');c.width=c.height=64;
+  var x=c.getContext('2d');
+  var g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.4,'rgba(255,255,255,.55)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
+var dotTex=softDot();
+var flameUniforms=[];
+function flameMaterial(opacity,seed,core){
+  var u={uTime:{value:0},uOpacity:{value:opacity},uSeed:{value:seed},uCore:{value:core}};
+  flameUniforms.push(u);
+  return new THREE.ShaderMaterial({
+    uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    blending:THREE.AdditiveBlending,
+    vertexShader:[
+      'uniform float uTime;uniform float uSeed;',
+      'varying vec2 vUv;varying vec3 vN;varying vec3 vV;varying float vY;',
+      'void main(){vUv=uv;vec3 p=position;float h=uv.y;',
+      'float sway=sin(uTime*11.0+uSeed+h*7.0)*0.06+sin(uTime*23.0+uSeed*2.0+h*13.0)*0.035;',
+      'p.x+=sway*h*h;p.z+=cos(uTime*9.0+uSeed+h*6.0)*0.05*h*h;',
+      'float bulge=1.0+sin(uTime*17.0+uSeed+h*9.0)*0.10*(1.0-h);',
+      'p.x*=bulge;p.z*=bulge;',
+      'vec4 mv=modelViewMatrix*vec4(p,1.0);',
+      'vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vY=h;',
+      'gl_Position=projectionMatrix*mv;}'
+    ].join('\n'),
+    fragmentShader:[
+      'uniform float uTime;uniform float uOpacity;uniform float uSeed;uniform float uCore;',
+      'varying vec2 vUv;varying vec3 vN;varying vec3 vV;varying float vY;',
+      'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+      'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
+      'return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
+      'void main(){',
+      'float n=noise(vec2(vUv.x*7.0+uSeed,vUv.y*3.2-uTime*2.6+uSeed));',
+      'n=n*0.65+noise(vec2(vUv.x*15.0-uSeed,vUv.y*6.5-uTime*4.4))*0.35;',
+      'float body=1.0-vY+(n-0.5)*0.85;',
+      'float fres=abs(dot(normalize(vN),normalize(vV)));',
+      'float alpha=smoothstep(0.02,0.55,body)*pow(fres,1.35)*uOpacity;',
+      'alpha*=smoothstep(0.0,0.14,vY)*0.55+0.45;',
+      'vec3 col=mix(vec3(0.85,0.16,0.02),vec3(1.0,0.42,0.05),smoothstep(0.05,0.45,body));',
+      'col=mix(col,vec3(1.0,0.72,0.18),smoothstep(0.42,0.72,body));',
+      'col=mix(col,vec3(1.0,0.96,0.82),smoothstep(0.68,0.95,body)*uCore);',
+      'gl_FragColor=vec4(col*(1.15+uCore*0.9),alpha);}'
+    ].join('\n')
+  });
+}
+var flame=new THREE.Group();
 flame.rotation.z=Math.PI/2.25;flame.position.set(-0.55,-0.28,0);torch.add(flame);
-var flameCore=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.8,16),
-  new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0.95}));
-flameCore.rotation.z=Math.PI/2.25;flameCore.position.set(-0.42,-0.2,0);torch.add(flameCore);
-var fireLight=new THREE.PointLight(0xff7a2a,0,7);torch.add(fireLight);
+[[0.40,1.3,0.42,0.0,0.15],[0.29,1.08,0.6,2.1,0.45],[0.17,0.78,0.95,4.3,1.0]].forEach(function(cfg){
+  var cone=new THREE.Mesh(new THREE.ConeGeometry(cfg[0],cfg[1],24,10,true),
+    flameMaterial(cfg[2],cfg[3],cfg[4]));
+  cone.position.y=cfg[1]/2-0.62;flame.add(cone);
+});
+var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xff7a26,
+  transparent:true,opacity:0.4,depthWrite:false,blending:THREE.AdditiveBlending}));
+halo.scale.set(1.9,1.9,1);halo.position.set(-0.72,-0.38,0);torch.add(halo);
+/* fagulhas subindo da chama */
+var SPARKS=90,sparkSeeds=[],sparkPos=new Float32Array(SPARKS*3);
+for(var si=0;si<SPARKS;si++)sparkSeeds.push([Math.random(),Math.random(),Math.random()]);
+var sparkGeo=new THREE.BufferGeometry();
+sparkGeo.setAttribute('position',new THREE.BufferAttribute(sparkPos,3));
+var sparks=new THREE.Points(sparkGeo,new THREE.PointsMaterial({map:dotTex,color:0xffb35c,
+  size:0.045,transparent:true,opacity:0.9,depthWrite:false,
+  blending:THREE.AdditiveBlending,sizeAttenuation:true}));
+sparks.frustumCulled=false;torch.add(sparks);
+/* brasa viva nas rachaduras do tampo, atrás da chama */
+var EMBERS=170,emberPos=new Float32Array(EMBERS*3),emberSeed=new Float32Array(EMBERS);
+for(var ei=0;ei<EMBERS;ei++){
+  emberPos[ei*3]=-1.65+Math.random()*3.3;
+  emberPos[ei*3+1]=1.715;
+  emberPos[ei*3+2]=-1.28+Math.random()*2.56;
+  emberSeed[ei]=Math.random();
+}
+var emberGeo=new THREE.BufferGeometry();
+emberGeo.setAttribute('position',new THREE.BufferAttribute(emberPos,3));
+emberGeo.setAttribute('aSeed',new THREE.BufferAttribute(emberSeed,1));
+var emberUniforms={uTime:{value:0},uFx:{value:-9},uGlow:{value:0},uMap:{value:dotTex}};
+var embers=new THREE.Points(emberGeo,new THREE.ShaderMaterial({
+  uniforms:emberUniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:[
+    'attribute float aSeed;uniform float uTime;uniform float uFx;uniform float uGlow;',
+    'varying float vA;',
+    'void main(){float behind=uFx-position.x;',
+    'float trail=smoothstep(-0.05,0.25,behind)*exp(-max(behind,0.0)*0.85);',
+    'float pulse=0.55+0.45*sin(uTime*(2.0+aSeed*5.0)+aSeed*40.0);',
+    'vA=trail*pulse*uGlow;',
+    'vec4 mv=modelViewMatrix*vec4(position,1.0);',
+    'gl_PointSize=(2.0+aSeed*3.5)*(120.0/-mv.z)*0.06;',
+    'gl_Position=projectionMatrix*mv;}'
+  ].join('\n'),
+  fragmentShader:[
+    'uniform sampler2D uMap;varying float vA;',
+    'void main(){vec4 tx=texture2D(uMap,gl_PointCoord);',
+    'gl_FragColor=vec4(vec3(1.0,0.34,0.05)*1.6,tx.a*vA);}'
+  ].join('\n')
+}));
+embers.frustumCulled=false;table.add(embers);
+boardMats.forEach(function(m){m.emissive=new THREE.Color(0xff4400);m.emissiveIntensity=0;});
+var fireLight=new THREE.PointLight(0xff7a2a,0,8);
+fireLight.position.set(-0.85,-0.42,0);torch.add(fireLight);
 torch.visible=false;scene.add(torch);
 /* chão */
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),
@@ -604,16 +702,40 @@ function pose(t){
   var burn=clamp01((t-6.9)/3.3);
   var fx=-2.1+burn*4.2;
   torch.visible=t>6.7&&t<10.5;
+  /* tremulação irregular: soma de senos + salto pseudo-aleatório por quadro */
+  var jump=Math.sin(Math.floor(t*24)*127.1)*0.5+0.5;
+  var flick=0.92+Math.sin(t*37)*0.07+Math.sin(t*61+1.3)*0.05+(jump-0.5)*0.14;
+  flameUniforms.forEach(function(u){u.uTime.value=t;});
+  emberUniforms.uTime.value=t;
+  emberUniforms.uFx.value=fx;
+  emberUniforms.uGlow.value=seg(t,6.9,7.6)*(1-seg(t,10.4,11.8));
   if(torch.visible){
-    torch.position.set(fx+0.85,2.35,0.25*Math.sin(t*1.4));
-    var flick=0.9+Math.sin(t*37)*0.08+Math.sin(t*61)*0.05;
-    flame.scale.set(flick,1,flick);fireLight.intensity=2.1*flick;
+    torch.position.set(fx+0.85,2.35+Math.sin(t*2.3)*0.035,0.25*Math.sin(t*1.4));
+    torch.rotation.z=Math.sin(t*1.9)*0.045;
+    flame.scale.set(flick,0.94+flick*0.12,flick);
+    flame.rotation.y=t*2.6;
+    halo.material.opacity=0.3+0.16*flick;
+    var hs=1.7+0.35*flick;halo.scale.set(hs,hs,1);
+    fireLight.intensity=2.6*flick;
+    fireLight.position.x=-0.85+Math.sin(t*29)*0.05;
+    /* fagulhas: nascem na ponta da chama, sobem e apagam */
+    for(var i=0;i<SPARKS;i++){
+      var sd=sparkSeeds[i],life=(t*(0.55+sd[2]*0.7)+sd[0]*7)%1;
+      sparkPos[i*3]=-0.95+sd[1]*0.5-life*0.35+Math.sin(t*6+sd[0]*40)*0.09*life;
+      sparkPos[i*3+1]=-0.55+life*(0.9+sd[2]*0.8);
+      sparkPos[i*3+2]=(sd[1]-0.5)*0.55+Math.cos(t*5+sd[2]*40)*0.1*life;
+    }
+    sparkGeo.attributes.position.needsUpdate=true;
+    sparks.material.opacity=0.85;
+  }else{
+    fireLight.intensity=0;sparks.material.opacity=0;
   }
   boardMats.forEach(function(m){
     var dark=clamp01((fx+1.7)/3.4);
     var c=1-dark*0.82;
     m.color.setRGB(c,c*0.94,c*0.88);
     m.roughness=0.82-seg(t,10.4,12)*0.45;
+    m.emissiveIntensity=dark*0.1*flick*emberUniforms.uGlow.value;
   });
   var done=seg(t,10.4,11.4);
   table.rotation.y=reduced?0.55:(t>10.4?0.55+ (t-10.4)*0.16:0.55*(1-seg(t,0,3)));
