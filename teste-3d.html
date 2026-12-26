@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste 3D — Toral Móveis</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Móveis feitos para durar mais que você. Aço estrutural, madeira maciça e yakisugi, zero MDF. Toral Móveis — Barracão, PR.">
+  <meta property="og:title" content="Toral Móveis — Móveis feitos para durar mais que você">
+  <meta property="og:description" content="Aço estrutural. Madeira maciça. Zero MDF. Móveis feitos para durar mais que você.">
+  <link rel="canonical" href="https://toralmoveis.com.br/">
+  <meta property="og:url" content="https://toralmoveis.com.br/">
+  <meta property="og:image" content="https://toralmoveis.com.br/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Toral Móveis">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Toral Móveis — Móveis feitos para durar mais que você">
+  <meta name="twitter:description" content="Aço estrutural. Madeira maciça. Zero MDF. Móveis feitos para durar mais que você.">
+  <meta name="twitter:image" content="https://toralmoveis.com.br/assets/og-image.png">
+  <meta name="theme-color" content="#0d0d0c">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261217">
+
+<style>
+.hero3d{position:relative;overflow:hidden;padding:120px 0 56px}
+.hero3d-inner{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:center}
+.hero3d h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:700;margin-bottom:28px}
+.hero3d-stage{position:relative;height:min(62vh,560px);min-height:340px}
+.hero3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.hero3d-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#a89f96);white-space:nowrap}
+@media(max-width:860px){.hero3d{padding:104px 0 40px}.hero3d-inner{grid-template-columns:1fr}.hero3d-stage{height:52vh;min-height:320px}}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header" id="topo">
+  <div class="container header-inner">
+    <a class="logo" href="#inicio" aria-label="Toral Móveis — início">
+      <img src="assets/logo-sem-fundo-v4.png" alt="Toral Móveis" width="140" height="40">
+    </a>
+
+    <nav class="main-nav" aria-label="Navegação principal">
+      <ul>
+        <li><a href="#inicio" class="active">Início</a></li>
+        <li><a href="#durabilidade">Durabilidade</a></li>
+        <li><a href="#galeria">Galeria</a></li>
+        <li><a href="blog/">Blog</a></li>
+        <li><a href="#duvidas">Dúvidas</a></li>
+        <li><a href="#contato">Contato</a></li>
+        <li><a href="#fundador">Sobre</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-redes" id="redes-btn" aria-expanded="false" aria-haspopup="true" aria-controls="redes-panel">
+        <span>Redes</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <a class="btn-redes" href="blog/">Blog</a>
+
+      <a class="btn btn-primary btn-cta" href="https://wa.me/5549999488314?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento" target="_blank" rel="noopener">Pedir orçamento</a>
+
+      <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+      <div class="social-panel" id="redes-panel" role="dialog" aria-label="Redes sociais da Toral" aria-hidden="true">
+        <div class="social-panel-head">
+          <strong>Redes</strong>
+          <button class="social-close" id="redes-close" aria-label="Fechar">×</button>
+        </div>
+        <a class="social-row" href="https://instagram.com/toral.mv" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor"/></svg>
+          <span><span class="social-name">Instagram</span><span class="social-desc">bastidores e processo</span></span>
+          <span class="social-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="social-row" href="https://www.tiktok.com/@toral.mv" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18a3 3 0 1 1-3-3"/><path d="M6 15V4a3 3 0 0 0 3 3"/><path d="M9 7h1.5a4.5 4.5 0 0 0 4.5 4.5V15"/><path d="M15 4c.5 2.5 2 4.5 5 5"/></svg>
+          <span><span class="social-name">TikTok</span><span class="social-desc">vídeos curtos</span></span>
+          <span class="social-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="social-row" href="https://pin.it/1NilNy8d6" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4h5a4 4 0 0 1 0 8H8"/><path d="M8 12h4"/></svg>
+          <span><span class="social-name">Pinterest</span><span class="social-desc">álbum de referências</span></span>
+          <span class="social-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="social-row" href="https://www.facebook.com/profile.php?id=61576822482593" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.5v7h3z"/></svg>
+          <span><span class="social-name">Facebook</span><span class="social-desc">novidades e contato</span></span>
+          <span class="social-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="social-row" href="blog/">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8M8 14h5"/></svg>
+          <span><span class="social-name">Blog</span><span class="social-desc">madeira, aço e fogo</span></span>
+          <span class="social-arrow" aria-hidden="true">›</span>
+        </a>
+      </div>
+
+<div class="social-backdrop" id="redes-backdrop"></div>
+
+<main>
+
+  <!-- Hero 3D (teste escondido) -->
+  <section class="hero3d" id="inicio">
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+    <div class="container hero3d-inner">
+      <div class="hero-content" id="hero-content">
+        <h1><span class="w">Móveis</span> <span class="w">feitos</span> <span class="w">para</span> <span class="w">durar</span> <span class="accent w">mais que você.</span></h1>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://wa.me/5549999488314?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento" target="_blank" rel="noopener">Solicitar projeto exclusivo</a>
+          <a class="btn btn-ghost" href="https://wa.me/c/554999488314" target="_blank" rel="noopener">Ver catálogo</a>
+        </div>
+      </div>
+      <div class="hero3d-stage" id="hero3d-stage" role="img" aria-label="Animação 3D de uma mesa de madeira maciça e ferro se montando, com queima yakisugi">
+        <span class="hero3d-tag" id="hero3d-tag">Madeira maciça · Ferro · Yakisugi</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Faixa rolante -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Zero MDF</span><b>✦</b><span>Aço estrutural</span><b>✦</b><span>Madeira maciça</span><b>✦</b><span>Yakisugi</span><b>✦</b><span>Feito pra herdar</span><b>✦</b>
+      <span>Zero MDF</span><b>✦</b><span>Aço estrutural</span><b>✦</b><span>Madeira maciça</span><b>✦</b><span>Yakisugi</span><b>✦</b><span>Feito pra herdar</span><b>✦</b>
+    </div>
+  </div>
+
+  <!-- 2. Durabilidade -->
+  <section class="section durability" id="durabilidade">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Durabilidade</span>
+        <h2>A gente desaprendeu a ter móvel bom em casa.</h2>
+      </div>
+      <div class="reveal">
+        <p>Repara: na casa da avó tinha móvel que atravessou geração. Hoje a gente compra, monta, e em dois anos já tá torto, inchado, com a porta caindo. Não foi acidente. Trocaram madeira maciça por plástico e papelão prensado, e a produção em série tirou a personalidade de tudo. Móvel virou descartável, igual copo de festa.</p>
+        <p>A Toral faz o contrário: <strong>aço, madeira maciça e acabamento que não esconde nada</strong> — pra peça durar mais que a moda, mais que a casa, mais que a gente.</p>
+      </div>
+      <div class="life-bars reveal" id="life-bars">
+        <div class="life-row">
+          <div class="life-label"><span>Móvel de MDF descartável</span><strong>~2 anos</strong></div>
+          <div class="life-track"><div class="life-fill life-fill-mdf"></div></div>
+        </div>
+        <div class="life-row">
+          <div class="life-label"><span>Toral — aço e madeira maciça</span><strong>50+ anos</strong></div>
+          <div class="life-track"><div class="life-fill life-fill-toral"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Diferenciais -->
+  <section class="section" id="diferenciais">
+    <div class="container">
+      <div class="diff-grid">
+        <article class="diff-card reveal">
+          <div class="diff-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <h3>Solda MIG Profissional</h3>
+          <p>Zero silicone de acabamento.</p>
+        </article>
+        <article class="diff-card reveal">
+          <div class="diff-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+          <h3>Metalon CH18 + Madeira Maciça</h3>
+          <p>Nada de MDF ou aglomerado.</p>
+        </article>
+        <article class="diff-card reveal">
+          <div class="diff-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7s6.5 7 6.5 11.3a6.5 6.5 0 0 1-13 0C5.5 9.7 12 2.7 12 2.7z"/></svg></div>
+          <h3>Pintura Automotiva</h3>
+          <p>Mesmo tipo de pintura usada em carros.</p>
+        </article>
+        <article class="diff-card reveal">
+          <div class="diff-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="8.5 12.5 11 15 15.5 9.5"/></svg></div>
+          <h3>Inspeção Obsessiva</h3>
+          <p>Cada peça é verificada.</p>
+        </article>
+      </div>
+      <p class="diff-close reveal">— Não é barato. Mas faz sentido. —</p>
+    </div>
+  </section>
+
+  <!-- 5. Galeria -->
+  <section class="section" id="galeria">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Galeria</span>
+        <h2>Peças Toral</h2>
+        <p>Algumas peças que já saíram da oficina. Sem preço fixo: cada uma é feita sob medida — chama no WhatsApp e a gente orça a sua.</p>
+      </div>
+      <div class="gallery-grid">
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: mesa de centro ripada"><img src="assets/gallery/01_mesa-centro-ripada.webp" alt="Mesa de centro ripada em madeira com estrutura de aço preto" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: mesa lateral de vidro geométrica"><img src="assets/gallery/02_mesa-lateral-vidro-geometrica.webp" alt="Mesa lateral geométrica de aço com tampo de vidro" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: banqueta triangular"><img src="assets/gallery/03_banqueta-triangular.webp" alt="Banqueta alta triangular com assento de madeira e pernas em X" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: rack industrial com rodízios"><img src="assets/gallery/04_rack-industrial-rodizios.webp" alt="Rack industrial com portas de tela, estrutura de aço e rodízios" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: adega de vinhos"><img src="assets/gallery/05_adega-vinhos.webp" alt="Adega de vinhos em aço com garrafas" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: cadeira suspensa"><img src="assets/gallery/06_cadeira-suspensa.webp" alt="Cadeira suspensa em aço e madeira" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: sofá com estrutura de aço"><img src="assets/gallery/07_sofa-estrutura-aco.webp" alt="Sofá comprido com estrutura de aço aparente e almofadas" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: mesa industrial de tampo grosso"><img src="assets/gallery/08_mesa-industrial-tampo-grosso.webp" alt="Mesa industrial com tampo grosso de madeira escura e pernas de aço em X" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: poltrona brutalista"><img src="assets/gallery/09_poltrona-brutalista.webp" alt="Poltrona brutalista de aço com almofada verde" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: estante curva ripada"><img src="assets/gallery/10_estante-curva-ripada.webp" alt="Estante alta curva ripada com prateleiras de madeira" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: rack rústico de madeira"><img src="assets/gallery/11_rack-rustico-madeira.webp" alt="Rack baixo de madeira rústica com estrutura de aço e portas de tela" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: suporte de lenha em X"><img src="assets/gallery/12_suporte-lenha-x.webp" alt="Suporte de lenha em X com toras" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: cadeira de madeira ripada"><img src="assets/gallery/13_cadeira-madeira-ripada.webp" alt="Cadeira de madeira ripada com estrutura de aço preto" loading="lazy"></button>
+        <button class="gallery-item reveal" type="button" aria-label="Ampliar foto: mesas laterais em X"><img src="assets/gallery/14_mesas-laterais-x.webp" alt="Mesas laterais altas de madeira com estrutura de aço em X" loading="lazy"></button>
+      </div>
+      <div class="gallery-cta reveal">
+        <a class="btn btn-primary" href="https://wa.me/c/554999488314" target="_blank" rel="noopener">Ver catálogo completo no WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+
+<!-- Garantia e pagamento -->
+<section class="section" id="garantia">
+  <div class="container">
+    <span class="eyebrow reveal">Garantia e pagamento</span>
+    <h2 class="reveal">Sem letra miúda. <span class="accent">Sem surpresa.</span></h2>
+    <p class="section-sub reveal">Móvel bom é móvel que a gente garante com a cara e com o nome. E pagamento é do jeito que cabe pra você.</p>
+    <div class="diff-grid">
+      <article class="diff-card reveal">
+        <h3>10 anos de garantia estrutural</h3>
+        <p>Estrutura metálica, soldas e junções garantidas contra defeito de fabricação. Se o problema for nosso, a gente resolve.</p>
+      </article>
+      <article class="diff-card reveal">
+        <h3>Pix, transferência e boleto</h3>
+        <p>Pague do jeito que preferir. Pix na hora, transferência bancária ou boleto — sem taxa escondida.</p>
+      </article>
+      <article class="diff-card reveal">
+        <h3>Entrada de 30%</h3>
+        <p>Só 30% pra iniciar a produção. O restante você paga na entrega, com o móvel pronto na sua casa.</p>
+      </article>
+      <article class="diff-card reveal">
+        <h3>Prazo de 20 a 35 dias úteis</h3>
+        <p>Cada peça passa por inspeção final antes de sair. O prazo existe pra garantir que ela chegue pronta pra durar 50 anos.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+  <!-- 7. FAQ -->
+  <section class="section" id="duvidas">
+    <div class="container">
+      <div class="section-head reveal" style="text-align:center; margin-left:auto; margin-right:auto;">
+        <span class="eyebrow">Dúvidas</span>
+        <h2>Perguntas Frequentes</h2>
+        <p>Respondemos as principais dúvidas sobre nossos produtos, personalização e entrega.</p>
+      </div>
+      <div class="faq-list reveal">
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">Vocês fazem móveis sob medida? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-answer"><p>Sim! Todos os nossos móveis podem ser personalizados nas medidas que você precisar. Entre em contato pelo WhatsApp e nos informe o espaço disponível.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">Quais materiais são utilizados? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-answer"><p>Trabalhamos com metalon estrutural (perfil de aço), madeira maciça e tampos com acabamentos premium. Materiais escolhidos para garantir durabilidade e estética industrial.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">Qual o prazo de fabricação? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-answer"><p>O prazo médio é de 20 a 35 dias úteis após a confirmação do pedido e pagamento do sinal, variando conforme a complexidade e quantidade dos itens.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">Como funciona a entrega? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-answer"><p>A entrega é gratuita em Barracão (PR) e num raio de até 40 km. Para distâncias maiores, consulte disponibilidade e frete pelo WhatsApp.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">Como funciona o pagamento? <span class="faq-icon" aria-hidden="true">+</span></button>
+          <div class="faq-answer"><p>Trabalhamos com entrada de 30% para início da produção e o restante na entrega. Aceitamos Pix, transferência bancária e boleto.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+<!-- Como funciona -->
+<section class="section" id="como-funciona">
+  <div class="container">
+    <span class="eyebrow reveal">Como funciona seu pedido</span>
+    <h2 class="reveal">Do primeiro oi <span class="accent">à entrega.</span></h2>
+    <p class="section-sub reveal">Quatro passos. Nada de formulário, nada de espera sem resposta.</p>
+    <div class="steps-grid">
+      <article class="step-card reveal">
+        <span class="step-num">1</span>
+        <h3>Chama no WhatsApp</h3>
+        <p>Conta o que você precisa: o móvel, o espaço, as medidas. Sem compromisso, sem formulário.</p>
+      </article>
+      <article class="step-card reveal">
+        <span class="step-num">2</span>
+        <h3>Recebe o projeto e o orçamento</h3>
+        <p>A gente desenha a peça pro seu espaço e manda o orçamento com prazo e valor fechado.</p>
+      </article>
+      <article class="step-card reveal">
+        <span class="step-num">3</span>
+        <h3>Sinal de 30%</h3>
+        <p>Com o sinal, a produção entra na fila. O restante só na entrega.</p>
+      </article>
+      <article class="step-card reveal">
+        <span class="step-num">4</span>
+        <h3>Produção e entrega</h3>
+        <p>De 20 a 35 dias úteis de produção, inspeção final e entrega combinada com você.</p>
+      </article>
+    </div>
+    <p class="delivery-note reveal"><strong>Entrega gratuita</strong> em Barracão e num raio de até 40 km. Para distâncias maiores, consulte disponibilidade e frete.</p>
+  </div>
+</section>
+
+<!-- Videos -->
+<section class="section" id="videos">
+  <div class="container">
+    <span class="eyebrow reveal">Vídeos</span>
+    <h2 class="reveal">O vídeo que <span class="accent">começou tudo.</span></h2>
+    <p class="section-sub reveal">Um minuto falando a verdade sobre MDF, madeira maciça e móvel descartável. Foi o vídeo mais visto da Toral — e o motivo de muita gente ter chegado até aqui.</p>
+    <div class="videos-grid">
+      <div class="video-embed reveal">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DVVzoLUgFSl/" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:3px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin: 1px; max-width:540px; min-width:326px; padding:0; width:99.375%; width:-webkit-calc(100% - 2px); width:calc(100% - 2px);">
+          <div style="padding:16px;">
+            <a href="https://www.instagram.com/reel/DVVzoLUgFSl/" style="background:#FFFFFF; line-height:0; padding:0 0; text-align:center; text-decoration:none; width:100%;" target="_blank" rel="noopener">Ver o vídeo &ldquo;Diga não ao MDF&rdquo; no Instagram</a>
+          </div>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Guia gratis -->
+<section class="section" id="guia-gratis">
+  <div class="container">
+    <div class="guia-box reveal">
+      <span class="eyebrow">Guia grátis</span>
+      <h2>Como escolher um móvel que dura <span class="accent">50 anos.</span></h2>
+      <p>Um guia curto e direto: o que olhar na madeira, na estrutura e no acabamento antes de comprar — pra você nunca mais pagar barato num móvel que dura dois anos. Grátis, no seu WhatsApp.</p>
+      <a class="btn btn-whatsapp" href="https://wa.me/5549999488314?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20o%20guia%20%27Como%20escolher%20um%20m%C3%B3vel%20que%20dura%2050%20anos%27" target="_blank" rel="noopener">Quero o guia grátis</a>
+    </div>
+  </div>
+</section>
+
+  <!-- Avaliações -->
+  <section class="section" id="avaliacoes">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Avaliações</span>
+        <h2>Comprou com a gente? Conta como foi.</h2>
+        <p>Se você já tem uma peça nossa em casa, deixa sua avaliação. Leva menos de um minuto e ajuda quem ainda está decidindo.</p>
+      </div>
+      <div class="reveal" style="display: flex; gap: 14px; flex-wrap: wrap;">
+        <a class="btn btn-primary" href="https://search.google.com/local/writereview?placeid=3221049128101800" target="_blank" rel="noopener">Avaliar a Toral no Google</a>
+        <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Toral+M%C3%B3veis+Industriais&amp;query_place_id=3221049128101800" target="_blank" rel="noopener">Ver a Toral no mapa</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Contato -->
+  <section class="section" id="contato">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Entre em Contato</span>
+        <h2>Fale com a gente</h2>
+        <p>Sem formulário, sem espera. Chama direto no WhatsApp ou no e-mail. Respondemos em até 24h.</p>
+      </div>
+      <div class="contact-grid reveal">
+        <div class="contact-card">
+          <h3>Localização</h3>
+          <p>Barracão, PR — Sudoeste do Paraná</p>
+        </div>
+        <div class="contact-card">
+          <h3>WhatsApp</h3>
+          <p><a href="tel:+5549999488314">(49) 99948-8314</a></p>
+        </div>
+        <div class="contact-card">
+          <h3>E-mail</h3>
+          <p><a href="mailto:toral.moveisindustriais@gmail.com">toral.moveisindustriais@gmail.com</a></p>
+        </div>
+      </div>
+      <div class="contact-cta reveal">
+        <p style="color: var(--muted); margin-bottom: 20px;">Horário de atendimento: Segunda a Sexta — 08h às 18h; Sábado — 08h às 12h.</p>
+        <a class="btn btn-whatsapp" href="https://wa.me/5549999488314?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+<!-- 6. O Fundador -->
+  <section class="section founder" id="fundador">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">O Fundador</span>
+        <h2>Lucas</h2>
+        <p>Artesão por vocação. Obcecado por estrutura, proporção e resistência.</p>
+      </div>
+      <div class="reveal">
+        <span class="founder-quote-mark" aria-hidden="true">“</span>
+        <p class="founder-epigraph">Um móvel deve contar uma história e sobreviver ao tempo.</p>
+        <div class="founder-body">
+          <p>Comecei soldando e errando na garagem, testando aço e madeira até entender o que realmente segura peso, tempo e uso todo dia. A Toral nasceu disso: de olhar pra um mercado cheio de móvel bonito que não dura nada e pensar que dava pra fazer diferente. Aqui nada é feito pra durar só até a garantia acabar. Se não aguenta a minha casa, não vai pra sua.</p>
+        </div>
+        <p class="founder-signature">Lucas Toral<span>Fundador &amp; Artesão</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. CTA final -->
+  <section class="section final-cta">
+    <div class="container reveal">
+      <h2>Seu ambiente merece mais que o básico.</h2>
+      <p>Converse diretamente comigo. Sem formulários, sem espera. Projetos sob medida começam com uma conversa.</p>
+      <a class="btn btn-primary" href="https://wa.me/5549999488314?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento" target="_blank" rel="noopener">Iniciar conversa</a>
+    </div>
+  </section>
+</main>
+
+<!-- 11. Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a class="footer-logo" href="#inicio" aria-label="Voltar ao início"><img src="assets/logo-sem-fundo-v4.png" alt="Toral Móveis"></a>
+        <p>Móveis industriais artesanais. Feitos para durar gerações, não temporadas.</p>
+        <p style="margin-top: 12px;">CNPJ: 60.811.520/0001-06</p>
+      </div>
+      <div class="footer-col">
+        <h4>Contato</h4>
+        <ul>
+          <li>Barracão, PR — Sudoeste do Paraná</li>
+          <li><a href="tel:+5549999488314">(49) 99948-8314</a></li>
+          <li><a href="mailto:toral.moveisindustriais@gmail.com">toral.moveisindustriais@gmail.com</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Navegação</h4>
+        <ul>
+          <li><a href="#inicio">Início</a></li>
+          <li><a href="#durabilidade">Durabilidade</a></li>
+          <li><a href="#galeria">Galeria</a></li>
+          <li><a href="blog/">Blog</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+          <li><a href="#contato">Contato</a></li>
+          <li><a href="#fundador">Sobre</a></li>
+          <li><a href="politica-de-privacidade.html">Privacidade</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-social">
+        <h4>Acompanhe a Toral</h4>
+        <ul>
+          <li><a href="https://instagram.com/toral.mv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor"/></svg>Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@toral.mv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18a3 3 0 1 1-3-3"/><path d="M6 15V4a3 3 0 0 0 3 3"/><path d="M9 7h1.5a4.5 4.5 0 0 0 4.5 4.5V15"/><path d="M15 4c.5 2.5 2 4.5 5 5"/></svg>TikTok</a></li>
+          <li><a href="https://pin.it/1NilNy8d6" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4h5a4 4 0 0 1 0 8H8"/><path d="M8 12h4"/></svg>Pinterest</a></li>
+          <li><a href="https://www.facebook.com/profile.php?id=61576822482593" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.5v7h3z"/></svg>Facebook</a></li>
+        </ul>
+        <p style="margin-top: 16px;"><strong style="color: var(--text);">Garantia:</strong> 10 anos de garantia estrutural contra defeito de fabricação.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024–2026 Toral Móveis. Desde 2024.</span>
+      <span><a href="politica-de-privacidade.html">Política de Privacidade</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a class="wa-float" href="https://wa.me/5549999488314?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
+  <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6z"/></svg>
+</a>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button class="lightbox-close" id="lightbox-close" aria-label="Fechar foto">×</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- Cookie banner -->
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Aviso de cookies" hidden>
+  <p>Topa uns cookies? Só pra saber o que você gostou por aqui.</p>
+  <div class="cookie-actions">
+    <button class="btn btn-primary" id="cookie-accept" type="button">Aceitar</button>
+    <button class="btn btn-ghost" id="cookie-decline" type="button">Recusar</button>
+    <a href="politica-de-privacidade.html">Saiba mais</a>
+  </div>
+</div>
+
+<button class="to-top" id="to-top" type="button" aria-label="Voltar ao topo">↑</button>
+
+<script src="script.js"></script>
+
+<script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var stage=document.getElementById('hero3d-stage');
+if(!stage||typeof THREE==='undefined')return;
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement,stage.firstChild);
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(38,1,0.1,100);
+camera.position.set(4.6,3.1,6.4);camera.lookAt(0,0.75,0);
+scene.add(new THREE.HemisphereLight(0xfff2e0,0x1a120c,0.55));
+var key=new THREE.DirectionalLight(0xffd9a8,1.35);
+key.position.set(4,6,3);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-4;key.shadow.camera.right=4;key.shadow.camera.top=4;key.shadow.camera.bottom=-4;
+scene.add(key);
+var rim=new THREE.PointLight(0xff7a3c,0.7,20);rim.position.set(-4,2.4,-3);scene.add(rim);
+
+/* veio de madeira procedural */
+function woodTexture(){
+  var c=document.createElement('canvas');c.width=512;c.height=128;
+  var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,0,128);
+  g.addColorStop(0,'#a97a4b');g.addColorStop(.5,'#96683c');g.addColorStop(1,'#a17142');
+  x.fillStyle=g;x.fillRect(0,0,512,128);
+  for(var i=0;i<70;i++){
+    var y=Math.random()*128,amp=1+Math.random()*3,per=120+Math.random()*220,ph=Math.random()*9;
+    x.strokeStyle='rgba('+(70+Math.random()*40|0)+','+(42+Math.random()*26|0)+',18,'+(0.16+Math.random()*0.3)+')';
+    x.lineWidth=0.6+Math.random()*1.8;x.beginPath();
+    for(var px=0;px<=512;px+=8){var py=y+Math.sin(px/per*6.28+ph)*amp;px===0?x.moveTo(px,py):x.lineTo(px,py);}
+    x.stroke();
+  }
+  for(var k=0;k<4;k++){var kx=Math.random()*512,ky=Math.random()*128;
+    for(var r=9;r>1;r-=2){x.strokeStyle='rgba(60,36,16,.45)';x.beginPath();x.ellipse(kx,ky,r*1.8,r,0,0,6.29);x.stroke();}}
+  var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+var woodTex=woodTexture();
+var table=new THREE.Group();scene.add(table);
+var boards=[],boardMats=[];
+for(var i=0;i<5;i++){
+  var m=new THREE.MeshStandardMaterial({map:woodTex,roughness:0.82,metalness:0.02});
+  var b=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.16,0.52),m);
+  b.castShadow=true;b.receiveShadow=true;
+  b.userData={z:(i-2)*0.545,y:1.62,seed:i*1.7};
+  table.add(b);boards.push(b);boardMats.push(m);
+}
+var ironMat=new THREE.MeshStandardMaterial({color:0x1c1c1e,roughness:0.45,metalness:0.75});
+var frameParts=[];
+function tube(w,h,d,x,y,z){
+  var t=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ironMat);
+  t.castShadow=true;t.userData={x:x,y:y,z:z};table.add(t);frameParts.push(t);return t;
+}
+[-1.5,1.5].forEach(function(x){[-1.12,1.12].forEach(function(z){tube(0.12,1.54,0.12,x,0.77,z);});});
+[-1.12,1.12].forEach(function(z){tube(3.12,0.12,0.12,0,1.44,z);tube(3.12,0.1,0.1,0,0.22,z);});
+[-1.5,1.5].forEach(function(x){tube(0.12,0.12,2.36,x,1.44,0);});
+var screwMat=new THREE.MeshStandardMaterial({color:0xb87348,roughness:0.3,metalness:0.9});
+var screws=[];
+[-1.5,1.5].forEach(function(x){[-1.12,-0.37,0.37,1.12].forEach(function(z){
+  var s=new THREE.Group();
+  var head=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.04,20),screwMat);
+  var washer=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.085,0.015,20),screwMat);
+  washer.position.y=-0.025;s.add(head);s.add(washer);
+  s.userData={x:x,z:z};table.add(s);screws.push(s);
+});});
+/* maçarico + chama */
+var torch=new THREE.Group();
+var nozzle=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.09,0.5,16),
+  new THREE.MeshStandardMaterial({color:0x333338,roughness:0.35,metalness:0.85}));
+nozzle.rotation.z=Math.PI/2.6;torch.add(nozzle);
+var flameMat=new THREE.MeshBasicMaterial({color:0xff8a3c,transparent:true,opacity:0.85});
+var flame=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.25,20),flameMat);
+flame.rotation.z=Math.PI/2.25;flame.position.set(-0.55,-0.28,0);torch.add(flame);
+var flameCore=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.8,16),
+  new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0.95}));
+flameCore.rotation.z=Math.PI/2.25;flameCore.position.set(-0.42,-0.2,0);torch.add(flameCore);
+var fireLight=new THREE.PointLight(0xff7a2a,0,7);torch.add(fireLight);
+torch.visible=false;scene.add(torch);
+/* chão */
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),
+  new THREE.ShadowMaterial({opacity:0.42}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+function clamp01(v){return Math.max(0,Math.min(1,v));}
+function ease(v){v=clamp01(v);return 1-Math.pow(1-v,3);}
+function seg(t,a,b){return ease((t-a)/(b-a));}
+var LOOP=15;
+function pose(t){
+  /* tábuas 0-3.2s · ferro 2.6-5.2 · parafusos 4.8-6.8 · yakisugi 6.8-10.4 · pronta 10.4-15 */
+  boards.forEach(function(b,i){
+    var p=seg(t,0.15*i,2.6+0.15*i);
+    var startZ=b.userData.z*2.6,startY=2.9+Math.sin(b.userData.seed)*0.35;
+    b.position.set((1-p)*(i-2)*0.35,startY+(b.userData.y-startY)*p,startZ+(b.userData.z-startZ)*p);
+    b.rotation.set((1-p)*0.5*Math.sin(b.userData.seed),0,(1-p)*0.22*Math.cos(b.userData.seed));
+  });
+  frameParts.forEach(function(f,i){
+    var p=seg(t,2.6+i*0.12,4.6+i*0.12);
+    f.position.set(f.userData.x,f.userData.y-(1-p)*1.7,f.userData.z);
+    f.visible=p>0;
+  });
+  screws.forEach(function(s,i){
+    var p=seg(t,4.9+i*0.16,6.3+i*0.16);
+    s.position.set(s.userData.x,3.1+(1.73-3.1)*p,s.userData.z);
+    s.rotation.y=p*Math.PI*7;s.visible=p>0;
+  });
+  var burn=clamp01((t-6.9)/3.3);
+  var fx=-2.1+burn*4.2;
+  torch.visible=t>6.7&&t<10.5;
+  if(torch.visible){
+    torch.position.set(fx+0.85,2.35,0.25*Math.sin(t*1.4));
+    var flick=0.9+Math.sin(t*37)*0.08+Math.sin(t*61)*0.05;
+    flame.scale.set(flick,1,flick);fireLight.intensity=2.1*flick;
+  }
+  boardMats.forEach(function(m){
+    var dark=clamp01((fx+1.7)/3.4);
+    var c=1-dark*0.82;
+    m.color.setRGB(c,c*0.94,c*0.88);
+    m.roughness=0.82-seg(t,10.4,12)*0.45;
+  });
+  var done=seg(t,10.4,11.4);
+  table.rotation.y=reduced?0.55:(t>10.4?0.55+ (t-10.4)*0.16:0.55*(1-seg(t,0,3)));
+  camera.position.y=3.1-done*0.45;camera.lookAt(0,0.8,0);
+}
+function resize(){
+  var w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);resize();
+if(reduced){pose(12.5);renderer.render(scene,camera);return;}
+var running=true,start=performance.now(),pausedAt=0;
+new IntersectionObserver(function(e){
+  if(e[0].isIntersecting&&!running){running=true;start+=performance.now()-pausedAt;requestAnimationFrame(tick);}
+  else if(!e[0].isIntersecting&&running){running=false;pausedAt=performance.now();}
+},{threshold:0.05}).observe(stage);
+function tick(now){
+  if(!running)return;
+  var t=((now-start)/1000)%LOOP;
+  pose(t);renderer.render(scene,camera);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
