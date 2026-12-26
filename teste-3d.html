@@ -119,7 +119,7 @@
 
   <!-- Hero parafuso gigante (teste) -->
   <section class="hero3d" id="inicio">
-    <div class="hero3d-stage" id="hero3d-stage" role="img" aria-label="Animação de um parafuso gigante em close atrás do título"></div>
+    <div class="hero3d-stage" id="hero3d-stage" role="img" aria-label="Animação 3D de um parafuso gigante em close atrás do título"></div>
     <div class="container hero3d-inner">
       <div class="hero-content" id="hero-content">
         <h1><span class="w">Móveis</span> <span class="w">feitos</span> <span class="w">para</span> <span class="w">durar</span> <span class="accent w">mais que você.</span></h1>
@@ -495,191 +495,20 @@
 
 <script src="script.js"></script>
 
+<script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
 <script>
 (function(){
 "use strict";
-/* Parafuso gigante em desenho 2D (canvas puro, sem WebGL):
-   garantido de aparecer em qualquer celular. As cristas da rosca se
-   deslocam ao longo do eixo, o que dá a ilusão de giro no próprio eixo. */
+/* Parafuso gigante 3D realista em código (Three.js, mesmo CDN da mesa
+   da home), na mesma disposição/tamanho/animação da versão em desenho
+   que o Lucas aprovou. Se o WebGL falhar, não carregar ou desenhar
+   frame em branco, cai pro desenho 2D em vez de fundo vazio — era
+   esse retorno silencioso que fazia as tentativas anteriores sumirem. */
 var stage=document.getElementById('hero3d-stage');
 if(!stage)return;
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var cv=document.createElement('canvas');
-cv.setAttribute('aria-hidden','true');
-stage.appendChild(cv);
-var ctx=cv.getContext('2d');
-if(!ctx)return;
-var W=0,H=0,DPR=1;
-function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,1.75);
-  W=stage.clientWidth;H=stage.clientHeight;
-  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  draw(phase,scrollP);
-}
-function rr(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);
-  ctx.closePath();
-}
-/* ph: fase da rosca em px ao longo do eixo; sp: progresso da rolagem 0..1 */
-function draw(ph,sp){
-  if(!W||!H)return;
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.clearRect(0,0,W,H);
-  var narrow=W<700;
-  var L=Math.min(H*0.94,narrow?W*1.55:W*0.95)*(1+sp*0.07);
-  var cx=narrow?W*0.52:W*0.63;
-  var cy=H*0.5-sp*H*0.05;
-  /* halo quente atrás, recorta a silhueta do fundo */
-  var glow=ctx.createRadialGradient(cx,cy,0,cx,cy,L*0.62);
-  glow.addColorStop(0,'rgba(255,150,70,0.34)');
-  glow.addColorStop(0.55,'rgba(220,110,50,0.16)');
-  glow.addColorStop(1,'rgba(220,110,50,0)');
-  ctx.fillStyle=glow;
-  ctx.fillRect(0,0,W,H);
-  ctx.save();
-  ctx.translate(cx,cy);
-  ctx.rotate(0.52-sp*0.14+Math.sin(ph*0.004)*0.012);
-  drawScrew(L,ph,true);
-  ctx.restore();
-}
-function drawScrew(L,ph,shadow){
-  var hw=L*0.062;            /* meia-largura do eixo */
-  var headW=L*0.20,headH=L*0.085;
-  var top=-L/2;              /* topo da cabeça */
-  var headY=top+headH;       /* base da cabeça */
-  var washH=L*0.045;
-  var shaftTop=headY+washH*0.55;
-  var tipStart=L/2-L*0.16;
-  var tipY=L/2;
-  if(shadow){
-    ctx.save();
-    ctx.translate(L*0.018,L*0.022);
-    ctx.globalAlpha=0.55;
-    ctx.filter='blur(6px)';
-    silhouette(L,hw,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,'rgba(0,0,0,0.85)');
-    ctx.restore();
-  }
-  /* eixo + ponta: gradiente de aço claro com brilho deslocado */
-  var g=ctx.createLinearGradient(-hw,0,hw,0);
-  g.addColorStop(0,'#5d6a7a');
-  g.addColorStop(0.28,'#aebccb');
-  g.addColorStop(0.46,'#f2f6fb');
-  g.addColorStop(0.62,'#c7d2df');
-  g.addColorStop(1,'#4c5866');
-  ctx.beginPath();
-  ctx.moveTo(-hw,shaftTop);
-  ctx.lineTo(hw,shaftTop);
-  ctx.lineTo(hw*0.92,tipStart);
-  ctx.lineTo(0,tipY);
-  ctx.lineTo(-hw*0.92,tipStart);
-  ctx.closePath();
-  ctx.fillStyle=g;ctx.fill();
-  /* cristas da rosca: faixas diagonais que descem pelo eixo (giro) */
-  var spacing=L*0.052;
-  var slant=hw*0.85;
-  var span=tipY-shaftTop;
-  var off=((ph%spacing)+spacing)%spacing;
-  ctx.lineCap='round';
-  for(var y=shaftTop-spacing+off;y<tipY+spacing;y+=spacing){
-    var t=(y-shaftTop)/span;
-    var wAt=y<tipStart?hw:hw*Math.max(0.12,1-(y-tipStart)/(tipY-tipStart));
-    var fade=t>0.92?Math.max(0,(1-t)/0.08):1;
-    /* sombra da crista */
-    ctx.strokeStyle='rgba(38,46,58,'+(0.85*fade)+')';
-    ctx.lineWidth=spacing*0.52;
-    ctx.beginPath();
-    ctx.moveTo(-wAt*1.06,y+slant+spacing*0.30);
-    ctx.lineTo(wAt*1.06,y-slant+spacing*0.30);
-    ctx.stroke();
-    /* crista clara por cima */
-    var rg=ctx.createLinearGradient(-wAt,0,wAt,0);
-    rg.addColorStop(0,'#8b99aa');
-    rg.addColorStop(0.45,'#ffffff');
-    rg.addColorStop(1,'#77869a');
-    ctx.strokeStyle=rg;
-    ctx.globalAlpha=fade;
-    ctx.lineWidth=spacing*0.40;
-    ctx.beginPath();
-    ctx.moveTo(-wAt*1.06,y+slant);
-    ctx.lineTo(wAt*1.06,y-slant);
-    ctx.stroke();
-    ctx.globalAlpha=1;
-  }
-  /* brilho vertical + contorno quente nas bordas do eixo */
-  var shine=ctx.createLinearGradient(-hw,0,hw,0);
-  shine.addColorStop(0,'rgba(255,140,70,0.20)');
-  shine.addColorStop(0.30,'rgba(255,255,255,0)');
-  shine.addColorStop(0.46,'rgba(255,255,255,0.35)');
-  shine.addColorStop(0.75,'rgba(0,0,0,0.10)');
-  shine.addColorStop(1,'rgba(255,120,55,0.28)');
-  ctx.beginPath();
-  ctx.moveTo(-hw,shaftTop);
-  ctx.lineTo(hw,shaftTop);
-  ctx.lineTo(hw*0.92,tipStart);
-  ctx.lineTo(0,tipY);
-  ctx.lineTo(-hw*0.92,tipStart);
-  ctx.closePath();
-  ctx.fillStyle=shine;ctx.fill();
-  /* arruela de cobre */
-  var wg=ctx.createLinearGradient(-headW*0.72,0,headW*0.72,0);
-  wg.addColorStop(0,'#7c4218');
-  wg.addColorStop(0.32,'#d98d4e');
-  wg.addColorStop(0.5,'#ffd9ae');
-  wg.addColorStop(0.68,'#c97a38');
-  wg.addColorStop(1,'#6e3a14');
-  rr(-headW*0.72,headY-washH*0.15,headW*1.44,washH,washH*0.45);
-  ctx.fillStyle=wg;ctx.fill();
-  ctx.strokeStyle='rgba(60,30,8,0.7)';ctx.lineWidth=Math.max(1,L*0.003);ctx.stroke();
-  /* cabeça larga */
-  var hg=ctx.createLinearGradient(-headW,0,headW,0);
-  hg.addColorStop(0,'#667384');
-  hg.addColorStop(0.30,'#c3d0de');
-  hg.addColorStop(0.48,'#ffffff');
-  hg.addColorStop(0.66,'#b9c7d6');
-  hg.addColorStop(1,'#525f6e');
-  ctx.beginPath();
-  ctx.moveTo(-headW,top+headH*0.42);
-  ctx.quadraticCurveTo(-headW,top,0,top);
-  ctx.quadraticCurveTo(headW,top,headW,top+headH*0.42);
-  ctx.quadraticCurveTo(headW,headY,headW*0.78,headY);
-  ctx.lineTo(-headW*0.78,headY);
-  ctx.quadraticCurveTo(-headW,headY,-headW,top+headH*0.42);
-  ctx.closePath();
-  ctx.fillStyle=hg;ctx.fill();
-  ctx.strokeStyle='rgba(30,38,48,0.65)';ctx.lineWidth=Math.max(1,L*0.0035);ctx.stroke();
-  /* fenda Phillips, girando junto com a fase da rosca */
-  var ang=ph*0.02;
-  ctx.save();
-  ctx.translate(0,top+headH*0.44);
-  ctx.scale(1,0.42);
-  ctx.rotate(ang);
-  var arm=headW*0.52,bar=headW*0.17;
-  ctx.fillStyle='rgba(255,255,255,0.55)';
-  rr(-arm,-bar/2+headW*0.045,arm*2,bar,bar/2);ctx.fill();
-  rr(-bar/2,-arm+headW*0.045,bar,arm*2,bar/2);ctx.fill();
-  ctx.fillStyle='#232a33';
-  rr(-arm,-bar/2,arm*2,bar,bar/2);ctx.fill();
-  rr(-bar/2,-arm,bar,arm*2,bar/2);ctx.fill();
-  ctx.restore();
-}
-function silhouette(L,hw,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,color){
-  ctx.fillStyle=color;
-  ctx.beginPath();
-  ctx.moveTo(-hw,shaftTop);
-  ctx.lineTo(hw,shaftTop);
-  ctx.lineTo(hw*0.92,tipStart);
-  ctx.lineTo(0,tipY);
-  ctx.lineTo(-hw*0.92,tipStart);
-  ctx.closePath();ctx.fill();
-  rr(-headW,top,headW*2,headH+washH,headH*0.4);ctx.fill();
-}
-/* rolagem acelera a rosca e inclina o parafuso, sem travar a página */
 var heroSec=stage.closest?stage.closest('.hero3d'):null;
-var scrollTarget=0,scrollP=0,phase=L0();
-function L0(){return 40;}
+var scrollTarget=0,scrollP=0,phase=40;
 function readScroll(){
   if(!heroSec)return;
   var r=heroSec.getBoundingClientRect();
@@ -688,26 +517,461 @@ function readScroll(){
 }
 window.addEventListener('scroll',readScroll,{passive:true});
 readScroll();scrollP=scrollTarget;
-window.addEventListener('resize',resize);
-/* primeiro frame síncrono: parafuso na tela já na carga */
-resize();
-if(reduced)return;
-var running=true,last=performance.now();
-new IntersectionObserver(function(e){
-  if(e[0].isIntersecting&&!running){running=true;last=performance.now();requestAnimationFrame(tick);}
-  else if(!e[0].isIntersecting){running=false;}
-},{threshold:0.03}).observe(stage);
-function tick(now){
-  if(!running)return;
-  var dt=Math.min(now-last,50);last=now;
-  var prev=scrollP;
-  scrollP+=(scrollTarget-scrollP)*0.08;
-  if(Math.abs(scrollTarget-scrollP)<0.0005)scrollP=scrollTarget;
-  phase+=dt*0.028+(scrollP-prev)*900;
-  draw(phase,scrollP);
+
+try{
+  if(typeof THREE==='undefined')throw new Error('three nao carregou');
+  startGL();
+}catch(err){
+  start2D();
+}
+
+/* ================= 3D realista ================= */
+function startGL(){
+  var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.18;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0x000000,0);
+  renderer.domElement.setAttribute('aria-hidden','true');
+  stage.appendChild(renderer.domElement);
+
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+
+  /* ambiente procedural: oficina escura com janela clara e lampada
+     quente, refletindo no metal (sem isso metalness alto fica preto) */
+  function envTexture(){
+    var c=document.createElement('canvas');c.width=1024;c.height=512;
+    var x=c.getContext('2d');
+    var g=x.createLinearGradient(0,0,0,512);
+    g.addColorStop(0,'#3a3f47');g.addColorStop(0.42,'#191512');
+    g.addColorStop(0.62,'#241a11');g.addColorStop(1,'#0c0906');
+    x.fillStyle=g;x.fillRect(0,0,1024,512);
+    /* janela com caixilhos, lado esquerdo */
+    var wg=x.createLinearGradient(90,60,330,300);
+    wg.addColorStop(0,'#ffffff');wg.addColorStop(1,'#b9c9d9');
+    x.fillStyle=wg;x.fillRect(90,60,240,240);
+    x.fillStyle='rgba(20,22,26,0.9)';
+    x.fillRect(202,60,14,240);x.fillRect(90,172,240,12);
+    x.fillRect(90,60,240,10);x.fillRect(90,290,240,10);
+    /* faixa de luz de teto */
+    x.fillStyle='rgba(255,244,220,0.95)';x.fillRect(430,34,360,26);
+    /* lampada quente a direita */
+    var lg=x.createRadialGradient(830,150,4,830,150,150);
+    lg.addColorStop(0,'rgba(255,214,160,1)');
+    lg.addColorStop(0.25,'rgba(255,150,70,0.75)');
+    lg.addColorStop(1,'rgba(255,120,50,0)');
+    x.fillStyle=lg;x.fillRect(650,0,374,340);
+    /* bancada / reflexo quente embaixo */
+    x.fillStyle='rgba(150,90,45,0.5)';x.fillRect(0,380,1024,40);
+    x.fillStyle='rgba(255,170,100,0.28)';x.fillRect(560,352,300,16);
+    var t=new THREE.CanvasTexture(c);
+    t.mapping=THREE.EquirectangularReflectionMapping;
+    t.encoding=THREE.sRGBEncoding;
+    return t;
+  }
+  var pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromEquirectangular(envTexture()).texture;
+
+  /* micro-riscos procedurais pra roughness/bump do aco */
+  function scratchTexture(){
+    var c=document.createElement('canvas');c.width=c.height=512;
+    var x=c.getContext('2d');
+    x.fillStyle='#8a8a8a';x.fillRect(0,0,512,512);
+    var seed=7;
+    function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+    for(var i=0;i<2600;i++){
+      var y=rnd()*512,len=20+rnd()*180,x0=rnd()*512;
+      var v=90+Math.floor(rnd()*110);
+      x.strokeStyle='rgba('+v+','+v+','+v+','+(0.12+rnd()*0.3)+')';
+      x.lineWidth=rnd()<0.85?1:2;
+      x.beginPath();x.moveTo(x0,y);x.lineTo(x0+len,y+(rnd()-0.5)*6);x.stroke();
+    }
+    for(var j=0;j<130;j++){ /* pontos de uso / sujeira leve */
+      var px=rnd()*512,py=rnd()*512,r=1+rnd()*5;
+      x.fillStyle='rgba(60,58,55,'+(0.08+rnd()*0.2)+')';
+      x.beginPath();x.arc(px,py,r,0,7);x.fill();
+    }
+    var t=new THREE.CanvasTexture(c);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    t.repeat.set(3,2);
+    return t;
+  }
+  var scratches=scratchTexture();
+
+  var steel=new THREE.MeshStandardMaterial({
+    color:0xe8edf3,metalness:0.96,roughness:0.34,
+    roughnessMap:scratches,bumpMap:scratches,bumpScale:0.012,
+    envMapIntensity:1.25});
+  var steelThread=new THREE.MeshStandardMaterial({
+    color:0xdde5ee,metalness:0.96,roughness:0.3,
+    roughnessMap:scratches,bumpMap:scratches,bumpScale:0.01,
+    envMapIntensity:1.3});
+  var copper=new THREE.MeshStandardMaterial({
+    color:0xc47a42,metalness:1.0,roughness:0.34,
+    roughnessMap:scratches,envMapIntensity:1.15});
+  var darkSteel=new THREE.MeshStandardMaterial({
+    color:0x2b2f36,metalness:0.85,roughness:0.55,envMapIntensity:0.5});
+
+  scene.add(new THREE.HemisphereLight(0xfff2e0,0x20140c,0.35));
+  var key=new THREE.DirectionalLight(0xffe0b8,1.6);
+  key.position.set(5,6,7);key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);
+  key.shadow.camera.left=-6;key.shadow.camera.right=6;
+  key.shadow.camera.top=6;key.shadow.camera.bottom=-6;
+  key.shadow.radius=4;key.shadow.bias=-0.0005;
+  scene.add(key);
+  var rim=new THREE.PointLight(0xff7a3c,1.1,40);
+  rim.position.set(-7,2.5,-2);scene.add(rim);
+  var fill=new THREE.PointLight(0xbfd4ff,0.45,40);
+  fill.position.set(-5,-4,7);scene.add(fill);
+
+  /* halo quente atras, recorta a silhueta do fundo */
+  function glowTexture(){
+    var c=document.createElement('canvas');c.width=c.height=256;
+    var x=c.getContext('2d');
+    var g=x.createRadialGradient(128,128,0,128,128,128);
+    g.addColorStop(0,'rgba(255,150,70,0.5)');
+    g.addColorStop(0.55,'rgba(220,110,50,0.22)');
+    g.addColorStop(1,'rgba(220,110,50,0)');
+    x.fillStyle=g;x.fillRect(0,0,256,256);
+    return new THREE.CanvasTexture(c);
+  }
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowTexture(),transparent:true,depthWrite:false,
+    blending:THREE.AdditiveBlending}));
+  glow.scale.set(13,13,1);glow.position.set(0,0,-3.4);
+  scene.add(glow);
+
+  /* sombra suave atras do parafuso */
+  var catcher=new THREE.Mesh(new THREE.PlaneGeometry(40,40),
+    new THREE.ShadowMaterial({opacity:0.38}));
+  catcher.position.z=-2.1;catcher.receiveShadow=true;
+  scene.add(catcher);
+
+  /* parafuso: comprimento total 8.64, mesmas proporcoes do desenho
+     aprovado (cabeca larga, eixo fino, ponta longa) */
+  var screw=new THREE.Group();scene.add(screw);
+  var spin=new THREE.Group();screw.add(spin);
+  function add(mesh){mesh.castShadow=true;spin.add(mesh);return mesh;}
+
+  /* eixo */
+  var shaft=add(new THREE.Mesh(
+    new THREE.CylinderGeometry(0.56,0.5,6.5,64,1),steel));
+  shaft.position.y=-0.55;
+  /* ponta conica */
+  var tip=add(new THREE.Mesh(
+    new THREE.ConeGeometry(0.5,1.5,64),steel));
+  tip.rotation.x=Math.PI;tip.position.y=-4.55+0.75;
+
+  /* rosca helicoidal com perfil trapezoidal de verdade:
+     filete gerado vertice a vertice, com sombra entre as cristas */
+  function threadGeometry(){
+    var turns=13.5,segPerTurn=56,segs=Math.floor(turns*segPerTurn);
+    var yTop=2.62,pitch=0.485;
+    /* perfil (deslocamento axial, raio) do filete */
+    var prof=[[-0.24,0.47],[-0.13,0.66],[-0.045,0.74],[0.045,0.74],[0.13,0.66],[0.24,0.47]];
+    var pos=[],idx=[];
+    for(var i=0;i<=segs;i++){
+      var t=i/segs,ang=t*turns*Math.PI*2;
+      var yc=yTop-t*turns*pitch;
+      /* afina na ponta e some perto da arruela */
+      var taper=1;
+      if(yc<-3.1)taper=Math.max(0.06,1-(-3.1-yc)/1.35);
+      if(yc>2.35)taper=Math.min(1,(2.68-yc)/0.33);
+      var ca=Math.cos(ang),sa=Math.sin(ang);
+      for(var k=0;k<prof.length;k++){
+        var r=0.47+(prof[k][1]-0.47)*taper;
+        pos.push(ca*r,yc+prof[k][0]*Math.min(1,taper+0.25),sa*r);
+      }
+    }
+    var cols=prof.length;
+    for(var i2=0;i2<segs;i2++){
+      for(var k2=0;k2<cols-1;k2++){
+        var a=i2*cols+k2,b=a+cols;
+        idx.push(a,b,a+1,b,b+1,a+1);
+      }
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  add(new THREE.Mesh(threadGeometry(),steelThread));
+
+  /* arruela de cobre com chanfro (lathe) */
+  function lathe(points,mat){
+    var pts=points.map(function(p){return new THREE.Vector2(p[0],p[1]);});
+    return add(new THREE.Mesh(new THREE.LatheGeometry(pts,72),mat));
+  }
+  lathe([[0.52,2.66],[1.18,2.66],[1.34,2.78],[1.34,2.98],[1.18,3.1],[0.52,3.1]],copper);
+  /* cabeca panela com chanfro e domo leve (lathe) */
+  lathe([[0.0,3.06],[1.28,3.06],[1.62,3.2],[1.78,3.44],[1.8,3.66],
+         [1.68,3.86],[1.42,3.98],[0.9,4.06],[0.0,4.09]],steel);
+  /* fenda Phillips recessa: cruz escura afundada no topo, com
+     borda clara de chanfro aparecendo de um lado */
+  var slotY=4.075;
+  function slotBar(w,d,y,mat){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,0.07,d),mat);
+    m.position.y=y;spin.add(m);return m;
+  }
+  slotBar(1.86,0.4,slotY-0.028,steelThread);
+  slotBar(0.4,1.86,slotY-0.028,steelThread);
+  slotBar(1.72,0.3,slotY,darkSteel);
+  slotBar(0.3,1.72,slotY,darkSteel);
+  var slotCore=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.3,0.08,24),darkSteel);
+  slotCore.position.y=slotY;spin.add(slotCore);
+
+  var W=0,H=0;
+  function layout(){
+    W=stage.clientWidth;H=stage.clientHeight;
+    if(!W||!H)throw new Error('stage sem tamanho');
+    renderer.setSize(W,H);
+    camera.aspect=W/H;camera.updateProjectionMatrix();
+  }
+  /* mesma disposicao do desenho aprovado: L, centro e inclinacao */
+  function pose(ph,sp){
+    var narrow=W<700;
+    var Lpx=Math.min(H*0.94,narrow?W*1.55:W*0.95)*(1+sp*0.07);
+    var visH=8.64*H/Lpx;                 /* altura visivel no plano z=0 */
+    var visW=visH*(W/H);
+    var cxPx=narrow?W*0.52:W*0.63;
+    var cyPx=H*0.5-sp*H*0.05;
+    screw.position.set((cxPx/W-0.5)*visW,(0.5-cyPx/H)*visH+0.23,0);
+    glow.position.x=screw.position.x;glow.position.y=screw.position.y;
+    screw.rotation.set(0.34,-0.12,-(0.52-sp*0.14+Math.sin(ph*0.004)*0.012));
+    spin.rotation.y=-ph*0.02;
+    camera.position.set(0,0,(visH/2)/Math.tan(camera.fov*Math.PI/360));
+    camera.lookAt(0,0,0);
+  }
+  layout();
+  window.addEventListener('resize',function(){layout();pose(phase,scrollP);renderer.render(scene,camera);});
+  /* primeiro frame sincrono + prova de que desenhou: amostra pixels;
+     frame em branco (WebGL quebrado) cai pro desenho 2D */
+  pose(phase,scrollP);
+  renderer.render(scene,camera);
+  var gl=renderer.getContext();
+  var px=new Uint8Array(4),lit=0,samples=0;
+  var cw=gl.drawingBufferWidth,ch=gl.drawingBufferHeight;
+  for(var gx=0.2;gx<0.85;gx+=0.05){
+    for(var gy=0.15;gy<0.9;gy+=0.05){
+      gl.readPixels(Math.floor(cw*gx),Math.floor(ch*gy),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+      samples++;
+      if(px[3]>12&&(px[0]+px[1]+px[2])>60)lit++;
+    }
+  }
+  if(lit<Math.max(6,samples*0.02)){
+    stage.removeChild(renderer.domElement);
+    throw new Error('webgl desenhou em branco');
+  }
+  if(reduced)return;
+  var running=true,last=performance.now();
+  new IntersectionObserver(function(e){
+    if(e[0].isIntersecting&&!running){running=true;last=performance.now();requestAnimationFrame(tick);}
+    else if(!e[0].isIntersecting){running=false;}
+  },{threshold:0.03}).observe(stage);
+  function tick(now){
+    if(!running)return;
+    var dt=Math.min(now-last,50);last=now;
+    var prev=scrollP;
+    scrollP+=(scrollTarget-scrollP)*0.08;
+    if(Math.abs(scrollTarget-scrollP)<0.0005)scrollP=scrollTarget;
+    phase+=dt*0.028+(scrollP-prev)*900;
+    pose(phase,scrollP);
+    renderer.render(scene,camera);
+    requestAnimationFrame(tick);
+  }
   requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+
+/* ================= fallback: desenho 2D atual ================= */
+function start2D(){
+  var cv=document.createElement('canvas');
+  cv.setAttribute('aria-hidden','true');
+  stage.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  if(!ctx)return;
+  var W=0,H=0,DPR=1;
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,1.75);
+    W=stage.clientWidth;H=stage.clientHeight;
+    cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+    draw(phase,scrollP);
+  }
+  function rr(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function draw(ph,sp){
+    if(!W||!H)return;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+    var narrow=W<700;
+    var L=Math.min(H*0.94,narrow?W*1.55:W*0.95)*(1+sp*0.07);
+    var cx=narrow?W*0.52:W*0.63;
+    var cy=H*0.5-sp*H*0.05;
+    var glow=ctx.createRadialGradient(cx,cy,0,cx,cy,L*0.62);
+    glow.addColorStop(0,'rgba(255,150,70,0.34)');
+    glow.addColorStop(0.55,'rgba(220,110,50,0.16)');
+    glow.addColorStop(1,'rgba(220,110,50,0)');
+    ctx.fillStyle=glow;
+    ctx.fillRect(0,0,W,H);
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(0.52-sp*0.14+Math.sin(ph*0.004)*0.012);
+    drawScrew(L,ph,true);
+    ctx.restore();
+  }
+  function drawScrew(L,ph,shadow){
+    var hw=L*0.062;
+    var headW=L*0.20,headH=L*0.085;
+    var top=-L/2;
+    var headY=top+headH;
+    var washH=L*0.045;
+    var shaftTop=headY+washH*0.55;
+    var tipStart=L/2-L*0.16;
+    var tipY=L/2;
+    if(shadow){
+      ctx.save();
+      ctx.translate(L*0.018,L*0.022);
+      ctx.globalAlpha=0.55;
+      ctx.filter='blur(6px)';
+      silhouette(L,hw,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,'rgba(0,0,0,0.85)');
+      ctx.restore();
+    }
+    var g=ctx.createLinearGradient(-hw,0,hw,0);
+    g.addColorStop(0,'#5d6a7a');
+    g.addColorStop(0.28,'#aebccb');
+    g.addColorStop(0.46,'#f2f6fb');
+    g.addColorStop(0.62,'#c7d2df');
+    g.addColorStop(1,'#4c5866');
+    ctx.beginPath();
+    ctx.moveTo(-hw,shaftTop);
+    ctx.lineTo(hw,shaftTop);
+    ctx.lineTo(hw*0.92,tipStart);
+    ctx.lineTo(0,tipY);
+    ctx.lineTo(-hw*0.92,tipStart);
+    ctx.closePath();
+    ctx.fillStyle=g;ctx.fill();
+    var spacing=L*0.052;
+    var slant=hw*0.85;
+    var span=tipY-shaftTop;
+    var off=((ph%spacing)+spacing)%spacing;
+    ctx.lineCap='round';
+    for(var y=shaftTop-spacing+off;y<tipY+spacing;y+=spacing){
+      var t=(y-shaftTop)/span;
+      var wAt=y<tipStart?hw:hw*Math.max(0.12,1-(y-tipStart)/(tipY-tipStart));
+      var fade=t>0.92?Math.max(0,(1-t)/0.08):1;
+      ctx.strokeStyle='rgba(38,46,58,'+(0.85*fade)+')';
+      ctx.lineWidth=spacing*0.52;
+      ctx.beginPath();
+      ctx.moveTo(-wAt*1.06,y+slant+spacing*0.30);
+      ctx.lineTo(wAt*1.06,y-slant+spacing*0.30);
+      ctx.stroke();
+      var rg=ctx.createLinearGradient(-wAt,0,wAt,0);
+      rg.addColorStop(0,'#8b99aa');
+      rg.addColorStop(0.45,'#ffffff');
+      rg.addColorStop(1,'#77869a');
+      ctx.strokeStyle=rg;
+      ctx.globalAlpha=fade;
+      ctx.lineWidth=spacing*0.40;
+      ctx.beginPath();
+      ctx.moveTo(-wAt*1.06,y+slant);
+      ctx.lineTo(wAt*1.06,y-slant);
+      ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+    var shine=ctx.createLinearGradient(-hw,0,hw,0);
+    shine.addColorStop(0,'rgba(255,140,70,0.20)');
+    shine.addColorStop(0.30,'rgba(255,255,255,0)');
+    shine.addColorStop(0.46,'rgba(255,255,255,0.35)');
+    shine.addColorStop(0.75,'rgba(0,0,0,0.10)');
+    shine.addColorStop(1,'rgba(255,120,55,0.28)');
+    ctx.beginPath();
+    ctx.moveTo(-hw,shaftTop);
+    ctx.lineTo(hw,shaftTop);
+    ctx.lineTo(hw*0.92,tipStart);
+    ctx.lineTo(0,tipY);
+    ctx.lineTo(-hw*0.92,tipStart);
+    ctx.closePath();
+    ctx.fillStyle=shine;ctx.fill();
+    var wg=ctx.createLinearGradient(-headW*0.72,0,headW*0.72,0);
+    wg.addColorStop(0,'#7c4218');
+    wg.addColorStop(0.32,'#d98d4e');
+    wg.addColorStop(0.5,'#ffd9ae');
+    wg.addColorStop(0.68,'#c97a38');
+    wg.addColorStop(1,'#6e3a14');
+    rr(-headW*0.72,headY-washH*0.15,headW*1.44,washH,washH*0.45);
+    ctx.fillStyle=wg;ctx.fill();
+    ctx.strokeStyle='rgba(60,30,8,0.7)';ctx.lineWidth=Math.max(1,L*0.003);ctx.stroke();
+    var hg=ctx.createLinearGradient(-headW,0,headW,0);
+    hg.addColorStop(0,'#667384');
+    hg.addColorStop(0.30,'#c3d0de');
+    hg.addColorStop(0.48,'#ffffff');
+    hg.addColorStop(0.66,'#b9c7d6');
+    hg.addColorStop(1,'#525f6e');
+    ctx.beginPath();
+    ctx.moveTo(-headW,top+headH*0.42);
+    ctx.quadraticCurveTo(-headW,top,0,top);
+    ctx.quadraticCurveTo(headW,top,headW,top+headH*0.42);
+    ctx.quadraticCurveTo(headW,headY,headW*0.78,headY);
+    ctx.lineTo(-headW*0.78,headY);
+    ctx.quadraticCurveTo(-headW,headY,-headW,top+headH*0.42);
+    ctx.closePath();
+    ctx.fillStyle=hg;ctx.fill();
+    ctx.strokeStyle='rgba(30,38,48,0.65)';ctx.lineWidth=Math.max(1,L*0.0035);ctx.stroke();
+    var ang=ph*0.02;
+    ctx.save();
+    ctx.translate(0,top+headH*0.44);
+    ctx.scale(1,0.42);
+    ctx.rotate(ang);
+    var arm=headW*0.52,bar=headW*0.17;
+    ctx.fillStyle='rgba(255,255,255,0.55)';
+    rr(-arm,-bar/2+headW*0.045,arm*2,bar,bar/2);ctx.fill();
+    rr(-bar/2,-arm+headW*0.045,bar,arm*2,bar/2);ctx.fill();
+    ctx.fillStyle='#232a33';
+    rr(-arm,-bar/2,arm*2,bar,bar/2);ctx.fill();
+    rr(-bar/2,-arm,bar,arm*2,bar/2);ctx.fill();
+    ctx.restore();
+  }
+  function silhouette(L,hw,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,color){
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(-hw,shaftTop);
+    ctx.lineTo(hw,shaftTop);
+    ctx.lineTo(hw*0.92,tipStart);
+    ctx.lineTo(0,tipY);
+    ctx.lineTo(-hw*0.92,tipStart);
+    ctx.closePath();ctx.fill();
+    rr(-headW,top,headW*2,headH+washH,headH*0.4);ctx.fill();
+  }
+  window.addEventListener('resize',resize);
+  resize();
+  if(reduced)return;
+  var running=true,last=performance.now();
+  new IntersectionObserver(function(e){
+    if(e[0].isIntersecting&&!running){running=true;last=performance.now();requestAnimationFrame(tick);}
+    else if(!e[0].isIntersecting){running=false;}
+  },{threshold:0.03}).observe(stage);
+  function tick(now){
+    if(!running)return;
+    var dt=Math.min(now-last,50);last=now;
+    var prev=scrollP;
+    scrollP+=(scrollTarget-scrollP)*0.08;
+    if(Math.abs(scrollTarget-scrollP)<0.0005)scrollP=scrollTarget;
+    phase+=dt*0.028+(scrollP-prev)*900;
+    draw(phase,scrollP);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
 })();
 </script>
 </body>
