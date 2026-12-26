@@ -30,18 +30,24 @@
   <link rel="stylesheet" href="styles.css?v=20261217">
 
 <style>
-/* sem véu sobre o canvas: fundo quente da seção atrás, parafuso no meio,
-   letras na frente só com sombra. Empilhamento: fundo < stage z0 < inner z2 */
-.hero3d{position:relative;overflow:hidden;padding:150px 0 72px;min-height:min(94vh,860px);display:flex;align-items:center;background:radial-gradient(ellipse 90% 75% at 50% 44%,#3a2413 0%,#241710 45%,#120d0a 78%,#0d0d0c 100%)}
+/* Mesmo fundo e mesmas letras da home oficial com a mesa (pedido do
+   Lucas em 26/12/2026): fundo var(--bg) #0d0d0c com os dois
+   .hero-glow da home, h1 Oswald maiúscula clamp(2.6rem,7vw,4.6rem)
+   peso 700, frase var(--text) #f5f3ef, destaque var(--accent-bright)
+   #a03a24, tag var(--muted) com letter-spacing .14em — sem sombra
+   pesada nem gradiente marrom. Só a disposição centrada do parafuso
+   atrás das letras, aprovada, é mantida.
+   Empilhamento: fundo/glows < stage z0 < inner z2 */
+.hero3d{position:relative;overflow:hidden;padding:150px 0 72px;min-height:min(94vh,860px);display:flex;align-items:center;background:var(--bg,#0d0d0c)}
 .hero3d-stage{position:absolute;inset:0;z-index:0}
 .hero3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .hero3d-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;width:100%}
 .hero3d .hero-content{max-width:920px}
-.hero3d h1{font-size:clamp(2.7rem,8.5vw,5.6rem);font-weight:700;line-height:1.04;margin:0;text-shadow:0 3px 30px rgba(0,0,0,.95),0 2px 6px rgba(0,0,0,1),0 0 2px rgba(0,0,0,1)}
-.hero3d h1 .accent{color:#ff8a5c}
-.hero3d-tag{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:#d8cfc4;text-shadow:0 2px 10px rgba(0,0,0,1)}
+.hero3d h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:700;line-height:1.05;letter-spacing:.01em;margin:0;color:var(--text,#f5f3ef)}
+.hero3d h1 .accent{color:var(--accent-bright,#a03a24)}
+.hero3d-tag{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#a89f96);white-space:nowrap}
 .hero3d .hero-actions{margin-top:6px;justify-content:center}
-@media(max-width:860px){.hero3d{padding:118px 0 96px;min-height:92vh;background:radial-gradient(ellipse 120% 70% at 50% 42%,#422a16 0%,#281a10 48%,#140e0a 80%,#0d0d0c 100%)}.hero3d h1{font-size:clamp(2.55rem,12.5vw,3.6rem)}}
+@media(max-width:860px){.hero3d{padding:118px 0 96px;min-height:92vh}}
 </style>
 </head>
 <body>
@@ -119,6 +125,8 @@
 
   <!-- Hero parafuso gigante (teste) -->
   <section class="hero3d" id="inicio">
+    <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
     <div class="hero3d-stage" id="hero3d-stage" role="img" aria-label="Animação 3D de um parafuso gigante em close atrás do título"></div>
     <div class="container hero3d-inner">
       <div class="hero-content" id="hero-content">
@@ -640,8 +648,11 @@ function startGL(){
     x.fillStyle=g;x.fillRect(0,0,256,256);
     return new THREE.CanvasTexture(c);
   }
+  /* opacidade menor sobre o fundo #0d0d0c da home: recorta o metal
+     sem clarear atrás das letras (destaque #a03a24 precisa de fundo
+     escuro pra continuar legível) */
   var glow=new THREE.Sprite(new THREE.SpriteMaterial({
-    map:glowTexture(),transparent:true,depthWrite:false,
+    map:glowTexture(),transparent:true,opacity:0.5,depthWrite:false,
     blending:THREE.AdditiveBlending}));
   glow.scale.set(13,13,1);glow.position.set(0,0,-3.4);
   scene.add(glow);
@@ -818,8 +829,8 @@ function start2D(){
     var cx=narrow?W*0.52:W*0.63;
     var cy=H*0.5-sp*H*0.05;
     var glow=ctx.createRadialGradient(cx,cy,0,cx,cy,L*0.62);
-    glow.addColorStop(0,'rgba(255,150,70,0.34)');
-    glow.addColorStop(0.55,'rgba(220,110,50,0.16)');
+    glow.addColorStop(0,'rgba(255,150,70,0.18)');
+    glow.addColorStop(0.55,'rgba(220,110,50,0.08)');
     glow.addColorStop(1,'rgba(220,110,50,0)');
     ctx.fillStyle=glow;
     ctx.fillRect(0,0,W,H);
