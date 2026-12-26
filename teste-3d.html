@@ -35,23 +35,23 @@
    mesmas letras da home oficial com a mesa — fundo var(--bg)
    #0d0d0c com os dois .hero-glow, h1 Oswald maiúscula
    clamp(2.6rem,7vw,4.6rem) peso 700, frase var(--text) #f5f3ef,
-   destaque var(--accent-bright) #a03a24, tag var(--muted) com
-   letter-spacing .14em, sem traço acima do título. Título no canto
-   superior esquerdo, botões empilhados em largura total embaixo e
-   tag centralizada abaixo dos botões; o parafuso 3D fica à direita,
-   sem cruzar título, botões nem tag.
+   destaque var(--accent-bright) #a03a24, sem traço acima do título.
+   Título no canto superior esquerdo, botões empilhados em largura
+   total bem embaixo (sem tag abaixo deles: o letreiro horizontal
+   logo depois já repete madeira/ferro/yakisugi); o parafuso 3D
+   fica à direita e mais baixo, sem cruzar título nem botões e sem
+   sumir atrás do header fixo ao rolar um pouco.
    Empilhamento: fundo/glows < stage z0 < inner z2 */
-.hero3d{position:relative;overflow:hidden;padding:116px 0 52px;min-height:min(94svh,900px);display:flex;align-items:stretch;background:var(--bg,#0d0d0c)}
+.hero3d{position:relative;overflow:hidden;padding:116px 0 40px;min-height:min(100svh,940px);display:flex;align-items:stretch;background:var(--bg,#0d0d0c)}
 .hero3d-stage{position:absolute;inset:0;z-index:0}
 .hero3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .hero3d-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:stretch;text-align:left}
 .hero3d .hero-content{max-width:min(640px,72%)}
 .hero3d h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:700;line-height:1.05;letter-spacing:.01em;margin:0;color:var(--text,#f5f3ef)}
 .hero3d h1 .accent{color:var(--accent-bright,#a03a24)}
-.hero3d .hero-actions{margin-top:auto;padding-top:56px;display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.hero3d .hero-actions{margin-top:auto;padding-top:72px;display:flex;flex-direction:column;align-items:stretch;gap:14px}
 .hero3d .hero-actions .btn{width:100%}
-.hero3d-tag{margin-top:20px;text-align:center;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#a89f96);white-space:nowrap}
-@media(max-width:860px){.hero3d{padding:104px 0 48px;min-height:92svh}.hero3d .hero-content{max-width:72%}}
+@media(max-width:860px){.hero3d{padding:104px 0 40px;min-height:98svh}.hero3d .hero-content{max-width:72%}}
 </style>
 </head>
 <body>
@@ -140,7 +140,6 @@
         <a class="btn btn-primary" href="https://wa.me/5549999488314?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento" target="_blank" rel="noopener">Solicitar projeto exclusivo</a>
         <a class="btn btn-ghost" href="https://wa.me/c/554999488314" target="_blank" rel="noopener">Ver catálogo</a>
       </div>
-      <span class="hero3d-tag">Madeira maciça · Ferro · Yakisugi</span>
     </div>
   </section>
 
@@ -673,33 +672,38 @@ function startGL(){
   var spin=new THREE.Group();screw.add(spin);
   function add(mesh){mesh.castShadow=true;spin.add(mesh);return mesh;}
 
-  /* eixo */
+  /* eixo bem conico/afunilado: grosso junto a cabeca (raio 0.62)
+     estreitando ate a ponta (raio 0.38), pra destacar o giro */
   var shaft=add(new THREE.Mesh(
-    new THREE.CylinderGeometry(0.56,0.5,6.5,64,1),steel));
-  shaft.position.y=-0.55;
+    new THREE.CylinderGeometry(0.62,0.38,6.2,64,1),steel));
+  shaft.position.y=-0.4;
   /* ponta conica */
   var tip=add(new THREE.Mesh(
-    new THREE.ConeGeometry(0.5,1.5,64),steel));
-  tip.rotation.x=Math.PI;tip.position.y=-4.55+0.75;
+    new THREE.ConeGeometry(0.38,1.05,64),steel));
+  tip.rotation.x=Math.PI;tip.position.y=-4.55+0.525;
 
   /* rosca helicoidal com perfil trapezoidal de verdade:
      filete gerado vertice a vertice, com sombra entre as cristas */
   function threadGeometry(){
-    var turns=13.5,segPerTurn=56,segs=Math.floor(turns*segPerTurn);
-    var yTop=2.62,pitch=0.485;
-    /* perfil (deslocamento axial, raio) do filete */
-    var prof=[[-0.24,0.47],[-0.13,0.66],[-0.045,0.74],[0.045,0.74],[0.13,0.66],[0.24,0.47]];
+    var turns=12,segPerTurn=56,segs=Math.floor(turns*segPerTurn);
+    var yTop=2.58,pitch=0.52;
+    /* perfil (deslocamento axial, altura da aba sobre o eixo):
+       abas maiores que a versao anterior (0.28 contra 0.18) pra
+       o giro aparecer de longe */
+    var prof=[[-0.26,-0.03],[-0.15,0.16],[-0.055,0.28],[0.055,0.28],[0.15,0.16],[0.26,-0.03]];
     var pos=[],idx=[];
     for(var i=0;i<=segs;i++){
       var t=i/segs,ang=t*turns*Math.PI*2;
       var yc=yTop-t*turns*pitch;
       /* afina na ponta e some perto da arruela */
       var taper=1;
-      if(yc<-3.1)taper=Math.max(0.06,1-(-3.1-yc)/1.35);
-      if(yc>2.35)taper=Math.min(1,(2.68-yc)/0.33);
+      if(yc<-3.0)taper=Math.max(0.06,1-(-3.0-yc)/0.85);
+      if(yc>2.3)taper=Math.min(1,(2.64-yc)/0.34);
+      /* raio do eixo conico nesta altura: 0.62 no topo, 0.38 embaixo */
+      var baseR=0.62-(2.7-yc)*(0.24/6.2);
       var ca=Math.cos(ang),sa=Math.sin(ang);
       for(var k=0;k<prof.length;k++){
-        var r=0.47+(prof[k][1]-0.47)*taper;
+        var r=baseR+prof[k][1]*taper;
         pos.push(ca*r,yc+prof[k][0]*Math.min(1,taper+0.25),sa*r);
       }
     }
@@ -753,11 +757,15 @@ function startGL(){
      em relacao a vertical, cabeca cortada no canto superior direito
      e ponta no meio da tela, acima dos botoes e longe do titulo */
   function pose(ph,sp){
-    var Lpx=Math.min(W*1.08,H*0.90)*(1+sp*0.07);
+    var Lpx=Math.min(W*1.08,H*(W<H?0.90:0.84))*(1+sp*0.07);
     var visH=8.64*H/Lpx;                 /* altura visivel no plano z=0 */
     var visW=visH*(W/H);
     var cxPx=W*0.68;
-    var cyPx=H*0.34-sp*H*0.05;
+    /* mais baixo que antes e descendo em parallax ao rolar: o header
+       fixo nao cobre a cabeca logo no comeco da rolagem e o giro
+       continua visivel (teto no parallax pra ponta nao bater nos
+       botoes) */
+    var cyPx=H*(W<H?0.43:0.40)+Math.min(sp,0.35)*H*0.30;
     screw.position.set((cxPx/W-0.5)*visW,(0.5-cyPx/H)*visH+0.23,0);
     glow.position.x=screw.position.x;glow.position.y=screw.position.y;
     screw.rotation.set(0.34,-0.12,-(0.593-sp*0.14+Math.sin(ph*0.004)*0.012));
@@ -830,9 +838,9 @@ function start2D(){
     if(!W||!H)return;
     ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.clearRect(0,0,W,H);
-    var L=Math.min(W*1.08,H*0.90)*(1+sp*0.07);
+    var L=Math.min(W*1.08,H*(W<H?0.90:0.84))*(1+sp*0.07);
     var cx=W*0.68;
-    var cy=H*0.34-sp*H*0.05;
+    var cy=H*(W<H?0.43:0.40)+Math.min(sp,0.35)*H*0.30;
     var glow=ctx.createRadialGradient(cx,cy,0,cx,cy,L*0.62);
     glow.addColorStop(0,'rgba(255,150,70,0.18)');
     glow.addColorStop(0.55,'rgba(220,110,50,0.08)');
@@ -846,7 +854,7 @@ function start2D(){
     ctx.restore();
   }
   function drawScrew(L,ph,shadow){
-    var hw=L*0.062;
+    var hw=L*0.068,hwTip=L*0.040; /* corpo conico, igual ao 3D */
     var headW=L*0.20,headH=L*0.085;
     var top=-L/2;
     var headY=top+headH;
@@ -859,7 +867,7 @@ function start2D(){
       ctx.translate(L*0.018,L*0.022);
       ctx.globalAlpha=0.55;
       ctx.filter='blur(6px)';
-      silhouette(L,hw,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,'rgba(0,0,0,0.85)');
+      silhouette(L,hw,hwTip,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,'rgba(0,0,0,0.85)');
       ctx.restore();
     }
     var g=ctx.createLinearGradient(-hw,0,hw,0);
@@ -871,25 +879,25 @@ function start2D(){
     ctx.beginPath();
     ctx.moveTo(-hw,shaftTop);
     ctx.lineTo(hw,shaftTop);
-    ctx.lineTo(hw*0.92,tipStart);
+    ctx.lineTo(hwTip,tipStart);
     ctx.lineTo(0,tipY);
-    ctx.lineTo(-hw*0.92,tipStart);
+    ctx.lineTo(-hwTip,tipStart);
     ctx.closePath();
     ctx.fillStyle=g;ctx.fill();
-    var spacing=L*0.052;
+    var spacing=L*0.060; /* filetes maiores, igual ao 3D */
     var slant=hw*0.85;
     var span=tipY-shaftTop;
     var off=((ph%spacing)+spacing)%spacing;
     ctx.lineCap='round';
     for(var y=shaftTop-spacing+off;y<tipY+spacing;y+=spacing){
       var t=(y-shaftTop)/span;
-      var wAt=y<tipStart?hw:hw*Math.max(0.12,1-(y-tipStart)/(tipY-tipStart));
+      var wAt=y<tipStart?hw+(hwTip-hw)*Math.max(0,t):hwTip*Math.max(0.12,1-(y-tipStart)/(tipY-tipStart));
       var fade=t>0.92?Math.max(0,(1-t)/0.08):1;
       ctx.strokeStyle='rgba(38,46,58,'+(0.85*fade)+')';
-      ctx.lineWidth=spacing*0.52;
+      ctx.lineWidth=spacing*0.58;
       ctx.beginPath();
-      ctx.moveTo(-wAt*1.06,y+slant+spacing*0.30);
-      ctx.lineTo(wAt*1.06,y-slant+spacing*0.30);
+      ctx.moveTo(-wAt*1.30,y+slant+spacing*0.30);
+      ctx.lineTo(wAt*1.30,y-slant+spacing*0.30);
       ctx.stroke();
       var rg=ctx.createLinearGradient(-wAt,0,wAt,0);
       rg.addColorStop(0,'#8b99aa');
@@ -897,10 +905,10 @@ function start2D(){
       rg.addColorStop(1,'#77869a');
       ctx.strokeStyle=rg;
       ctx.globalAlpha=fade;
-      ctx.lineWidth=spacing*0.40;
+      ctx.lineWidth=spacing*0.46;
       ctx.beginPath();
-      ctx.moveTo(-wAt*1.06,y+slant);
-      ctx.lineTo(wAt*1.06,y-slant);
+      ctx.moveTo(-wAt*1.30,y+slant);
+      ctx.lineTo(wAt*1.30,y-slant);
       ctx.stroke();
       ctx.globalAlpha=1;
     }
@@ -913,9 +921,9 @@ function start2D(){
     ctx.beginPath();
     ctx.moveTo(-hw,shaftTop);
     ctx.lineTo(hw,shaftTop);
-    ctx.lineTo(hw*0.92,tipStart);
+    ctx.lineTo(hwTip,tipStart);
     ctx.lineTo(0,tipY);
-    ctx.lineTo(-hw*0.92,tipStart);
+    ctx.lineTo(-hwTip,tipStart);
     ctx.closePath();
     ctx.fillStyle=shine;ctx.fill();
     var wg=ctx.createLinearGradient(-headW*0.72,0,headW*0.72,0);
@@ -957,14 +965,14 @@ function start2D(){
     rr(-bar/2,-arm,bar,arm*2,bar/2);ctx.fill();
     ctx.restore();
   }
-  function silhouette(L,hw,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,color){
+  function silhouette(L,hw,hwTip,headW,headH,top,headY,washH,shaftTop,tipStart,tipY,color){
     ctx.fillStyle=color;
     ctx.beginPath();
     ctx.moveTo(-hw,shaftTop);
     ctx.lineTo(hw,shaftTop);
-    ctx.lineTo(hw*0.92,tipStart);
+    ctx.lineTo(hwTip,tipStart);
     ctx.lineTo(0,tipY);
-    ctx.lineTo(-hw*0.92,tipStart);
+    ctx.lineTo(-hwTip,tipStart);
     ctx.closePath();ctx.fill();
     rr(-headW,top,headW*2,headH+washH,headH*0.4);ctx.fill();
   }
